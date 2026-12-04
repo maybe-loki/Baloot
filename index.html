@@ -62,6 +62,7 @@ h1 span{font-size:.75em;margin-inline-start:8px;opacity:.8}
 .nm{display:flex;align-items:center;gap:6px;font-weight:700;padding:2px 10px;border-radius:20px;background:rgba(0,0,0,.25);white-space:nowrap}
 .seat.on .nm{background:var(--gold);color:#3a0812}
 .chip.ct{font-size:12px;padding:1px 7px}.chip b{font-size:13px}.chip b.rs{color:#d0101e}
+.dl{margin-top:-3px;padding:1px 12px 2px;border-radius:0 0 8px 8px;background:#1f4e9c;color:#e8eefb;font:600 11px/1.4 'Reem Kufi',Inter,sans-serif;position:relative;z-index:0;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .chip{font-size:11px;font-weight:700;background:#f8eadb;color:#5a0d22;border-radius:8px;padding:0 6px}
 .backs{display:flex}.backs i{width:calc(var(--cw)*.42);height:calc(var(--cw)*.59);border-radius:3px;background:#fff url(back.jpg) center/cover;border:1px solid #7a0a12;margin-inline-start:calc(var(--cw)*-.28);box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .backs i:first-child{margin-inline-start:0}
@@ -140,8 +141,8 @@ h1 span{font-size:.75em;margin-inline-start:8px;opacity:.8}
 .hand .cd{margin-inline-start:calc(var(--cw)*-.12);transition:transform .15s}
 .hand .cd:first-child{margin-inline-start:0}
 .hand .cd.ok{cursor:pointer}.hand .cd.ok:hover,.hand .cd.ok:focus-visible{transform:translateY(-12px)}
-.hand.wt .cd:not(.ok){filter:brightness(.6) saturate(.5)}
-.hand.wt .cd.ok{transform:translateY(-6px)}
+.hand.wt .cd:not(.lg){filter:brightness(.88)}
+.hand.wt .cd.lg{transform:translateY(-8px)}
 .hint{text-align:center;font-size:14px;color:var(--mut);min-height:21px}
 .low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
 @media(max-width:700px){.low{grid-template-columns:minmax(0,1fr)}}
@@ -173,6 +174,7 @@ h1 span{font-size:.75em;margin-inline-start:8px;opacity:.8}
 .gx{display:flex;flex-direction:column;align-items:center;gap:2px}.gx small{font-size:11px;color:var(--mut)}
 .gd .cd.pk{cursor:pointer;box-shadow:0 0 0 2px var(--gold)}.gd .cd.pk:hover,.gd .cd.pk:focus-visible{transform:translateY(-3px);outline:none;box-shadow:0 0 0 3px #d0101e}
 .gd .cd.off{opacity:.45}
+.gd.watch .ops button{pointer-events:none}.wtag{font-weight:700;color:var(--mar)!important;margin:0 0 6px!important}
 .ops.gt{flex-direction:column}.ops.gt button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 20px 'Reem Kufi',sans-serif}.ops.gt small{font:400 13px Inter,sans-serif;opacity:.85}
 </style>
 <style>
@@ -239,6 +241,9 @@ body.rug .hint{color:#5a4a40}
       <li>You sit at the bottom; <b>خالد</b> (top) is your partner. Play goes counterclockwise. First to <b>152</b> wins.</li>
       <li><b>Sun (صن)</b>: no trump, A 10 K Q J 9 8 7, points ×2. <b>Hokum (حكم)</b>: trump ranks J 9 A 10 K Q 8 7.</li>
       <li>Round 1: Hokum in the face-up suit, Sun, or <b>Ashkal</b> (3rd and 4th bidders only; your partner takes the card as Sun). A Sun call beats Hokum. Round 2: Hokum in another suit, or Sun.</li>
+      <li>You can play any card — raised cards are the ones that follow the rules. Break them and an opponent bot catches you half the time.</li>
+      <li>In a doubled حكم (دبل, ثري, فور, قهوة) nobody may lead with حكم unless that's all they have. Caught in the same trick with <b>قيد → ربع في الدبل</b>.</li>
+      <li>If one team is at 100+ and the other is under 100, the team under can say <b>دبل</b> on a صن (no ثري or فور).</li>
       <li><b>يقلب صن</b>: if you call حكم and everyone passes, you can flip your bid to صن.</li>
       <li><b>قبلك</b>: after someone calls صن, any player ahead of them in the bidding order can take it with قبلك, and someone further ahead can take it from them. In round 2, only if the face-up card is an Ace.</li>
       <li><b>كاشو</b>: if your first 5 cards are all 7s, 8s or 9s, you can call كاشو on your first bidding turn. Your cards are shown and the same dealer deals again.</li>
@@ -463,6 +468,7 @@ async function playHand(){
   log(`${NM[b]}: ${CN(ct)}${ct.ashkal!=null?` (أشكل from ${NM[ct.ashkal]})`:''}`);
   render();
   if(ct.type==='hokum'){if(ct.dbl!=null){G.mult=2;render();await doubling(1)}else await doubling()}
+  else{const b=team(ct.buyer),d=1-b;if(G.score[b]>=100&&G.score[d]<100)await sunDouble(d)}
   if(ct.type==='hokum')for(let p=0;p<4;p++)if(G.H[p].some(c=>c.s===ct.trump&&c.r==='K')&&G.H[p].some(c=>c.s===ct.trump&&c.r==='Q'))G.bal=p;
   G.pj=[0,1,2,3].map(p=>HUM(p)?[]:findProj(G.H[p]));G.myProj=[0,1,2,3].map(p=>findProj(G.H[p]));
   Object.assign(G,{said:['','','',''],proof:null,show:null,fire:false,decl:[0,1,2,3].map(()=>({20:0,50:0,100:0,400:0})),pmenu:false,declOpen:[true,true,true,true],projDone:false,hist:[],cheats:[],caught:false,phase:'play',bub:{},tn:0});
@@ -480,9 +486,13 @@ async function playHand(){
           if(a.act==='siwa'){const s=await siwa(p);if(s==='ok')break hand;if(s){end=s;break hand}continue}
           c=a.c;slam=!!a.fire;break}
         if(t===0)lockDecl(p);
-      }else{await wait(550);c=botCard(p)}
+        noteCheat(p,c);
+      }else{
+        const sp=botSpotLead(p);if(sp){await callByBot(sp);end={r:gaidCalc(sp.g,sp.by)};break hand}
+        await wait(550);c=botCard(p)}
       if(!HUM(p)&&G.trick.length&&winIdx(G.trick.concat({p,c}))===G.trick.length&&(pv(c)>=10||(T()&&c.s===T()&&G.trick[0].c.s!==T()))&&Math.random()<.3)slam=true;
       await animPlay(p,c,slam);await wait(slam?250:10);
+      {const sp=botSpotProof(p,c);if(sp){await callByBot(sp);end={r:gaidCalc(sp.g,sp.by)};break hand}}
       if(slam&&!HUM(p)&&Math.random()<.3)chatPost(p,'What a save!');
       if(t===0&&!HUM(p)&&G.pj[p].length)say(p,G.pj[p].map(x=>PN[x.v]).join(' + '));
       render();
@@ -506,7 +516,7 @@ async function playHand(){
     break}
   applyR(r);G.show=null;render();
   log(`Hand over: ${TNm(0)} +${r.pts[0]}, ${TNm(1)} +${r.pts[1]}. ${r.note}`);
-  if(G.cheats.length&&!G.caught){const x=G.cheats[0];log(`Psst… ${NM[x.p]} cheated with ${cs(x.c)} on trick ${x.t+1}: ${x.type==='d'?'he could have cut with حكم (ما دق بالحكم)':'he had the suit (قاطع)'}. That was a قيد!`)}
+  {const bc=G.cheats.filter(x=>!x.human);if(bc.length&&!G.caught){const x=bc[0];log(`Psst… ${NM[x.p]} cheated with ${cs(x.c)} on trick ${x.t+1}: ${x.type==='d'?'he could have cut with حكم (ما دق بالحكم)':'he had the suit (قاطع)'}. That was a قيد!`)}}
 }
 function sumHtml(r){const row=(l,a,b)=>`<tr><td>${l}</td><td>${a}</td><td>${b}</td></tr>`,g=[0,1].map(i=>r.game===i?Math.max(152,G.score[i]+r.pts[i]):G.score[i]+r.pts[i]);
   return `<p>${r.note}</p><table><tr><th></th><th>${TNm(0)}</th><th>${TNm(1)}</th></tr>${r.special?'':row('Tricks',G.tricks[0],G.tricks[1])+row('Abnat (card points)',r.ab[0],r.ab[1])+(r.cp?row('Converted',r.cp[0],r.cp[1]):'')+row('Projects',r.proj[0],r.proj[1])+row('Baloot',r.bal[0],r.bal[1])}<tr class="tot"><td>Hand score</td><td>+${r.pts[0]}</td><td>+${r.pts[1]}</td></tr><tr class="tot"><td>Game</td><td>${g[0]}</td><td>${g[1]}</td></tr></table>`}
@@ -524,8 +534,11 @@ function resolveProj(){if(G.projDone)return;G.projDone=true;for(let p=0;p<4;p++)
   for(let p=0;p<4;p++)if(G.pj[p].length&&team(p)!==G.projTeam)log(`${NM[p]}: ${G.pj[p].map(x=>PN[x.v]).join(' + ')} doesn't count — the other team's project is higher.`);
   if(G.projTeam!==null)log(`${TNm(G.projTeam)} score projects: +${G.projPts[G.projTeam]}`)}
 
-function gaidCalc(g,by=0){const cb=team(by),sun=G.ct.type==='sun',t=T(),ev=g.evid;let ok,why='';
-  if(g.type==='d'){ // ما دق بالحكم: couldn't follow, opponent winning, held a trump, didn't cut
+function gaidCalc(g,by=0){const cb=team(by),sun=G.ct.type==='sun',t=T(),ev=g.evid;let ok,why='';G.gdw=null;
+  if(g.type==='r'){ // ربع في الدبل: led حكم in a doubled hand while holding other suits
+    ok=!!t&&G.mult!==1&&g.p>=0&&g.cheat.s===t&&team(g.p)!==cb&&!!g.illegal;
+    if(!ok)why=!t||G.mult===1?'the hand isn\'t a doubled حكم':g.p<0||g.cheat.s!==t?'nobody led حكم this trick':team(g.p)===cb?'that was your own team':'he only had حكم left';
+  }else if(g.type==='d'){ // ما دق بالحكم: couldn't follow, opponent winning, held a trump, didn't cut
     const pw=g.before.length&&team(g.before[winIdx(g.before)].p)===team(g.p);
     ok=!!t&&g.led!==t&&g.cheat.s!==t&&g.cheat.s!==g.led&&!pw&&!!ev&&ev.s===t;
     if(!ok)why=!t?'there is no حكم in صن':g.cheat.s===t?`${cs(g.cheat)} is a حكم card — he did cut`:g.cheat.s===g.led?`${cs(g.cheat)} followed suit`:pw?'his partner was winning, so he didn\'t have to cut':!ev?'there was no proof':`${cs(ev)} isn't a حكم card`;
@@ -533,34 +546,37 @@ function gaidCalc(g,by=0){const cb=team(by),sun=G.ct.type==='sun',t=T(),ev=g.evi
     ok=!!ev&&ev.s===g.led&&g.cheat.s!==g.led;
     if(!ok)why=g.cheat.s===g.led?`${cs(g.cheat)} did follow suit`:!ev?'there was no proof':`${cs(ev)} isn't a ${SN[g.led]} card`;
   }
-  const kind=g.type==='d'?'ما دق بالحكم':'قاطع';
+  const kind=g.type==='r'?'ربع في الدبل':g.type==='d'?'ما دق بالحكم':'قاطع';
   const theirs=G.hist.filter(h=>team(h.w)===team(g.p)).map(h=>h.t);
   const kp=sun&&theirs.every(x=>x===g.t);
   const val=kp?44:sun?26:16,r={special:true,pts:[0,0],note:''};
-  if(ok){r.pts[cb]=val;G.caught=true;r.note=`${NM[by]}: قيد (${kind}) — correct! ${NM[g.p]} played ${cs(g.cheat)} on trick ${g.t+1} while holding ${cs(ev)}. ${TNm(cb)} take ${val}${kp?' (he blocked a Kaboot)':''}.`}
+  if(ok){r.pts[cb]=val;G.caught=true;r.note=`${NM[by]}: قيد (${kind}) — correct! ${g.type==='r'?`${NM[g.p]} led ${cs(g.cheat)} (حكم) in a doubled hand`:`${NM[g.p]} played ${cs(g.cheat)} on trick ${g.t+1} while holding ${cs(ev)}`}. ${TNm(cb)} take ${val}${kp?' (he blocked a Kaboot)':''}.`}
   else{r.pts[1-cb]=val;r.note=`${NM[by]}: wrong قيد (${kind}) — ${why}. ${TNm(1-cb)} take ${val}.`}
   log(r.note);return r}
 
 let gdRes=null;
 // no way out once opened: choose the type, the card, then the proof
 function gaidMenu(){return new Promise((res,rej)=>{pend={rej};gdRes=res;G.gd={step:0};render()})}
+function gdShare(){if(NET.mode==='client')netSend({t:'gdv',gd:G.gd?{step:G.gd.step,type:G.gd.type,t:G.gd.t,i:G.gd.i}:null})}
 function gdRows(){const rows=G.hist.map(h=>({t:h.t,cards:h.cards}));if(G.trick.length&&!G.hist.some(h=>h.t===G.tn))rows.push({t:G.tn,cards:G.trick.slice(),cur:true});return rows}
 const gdLater=(rows,g)=>rows.filter(r=>r.t>g.t).flatMap(r=>r.cards.filter(x=>x.p===g.p));
-function gdHtml(){const g=G.gd,rows=gdRows(),mini=(x,attr,cls)=>`<div class="gx"><small>${NM[x.p]}</small>${cardH(x.c,cls).replace('<div class="cd',`<div ${attr} class="cd`)}</div>`;
-  if(g.step===0)return `<h2>قيد</h2><p>What did they do?</p><div class="ops gt"><button data-g="t,q">قاطع<small>Had the suit that was led and didn't play it</small></button>${T()?`<button data-g="t,d">ما دق بالحكم<small>Didn't have the suit and didn't cut with حكم</small></button>`:''}</div>`;
+function gdHtml(g=G.gd){const rows=gdRows(),mini=(x,attr,cls)=>`<div class="gx"><small>${NM[x.p]}</small>${cardH(x.c,cls).replace('<div class="cd',`<div ${attr} class="cd`)}</div>`;
+  if(g.step===0)return `<h2>قيد</h2><p>What did they do?</p><div class="ops gt"><button data-g="t,q">قاطع<small>Had the suit that was led and didn't play it</small></button>${T()?`<button data-g="t,d">ما دق بالحكم<small>Didn't have the suit and didn't cut with حكم</small></button>`:''}${T()&&G.mult!==1?`<button data-g="t,r">ربع في الدبل<small>Led with حكم in a doubled hand — this trick only, instant</small></button>`:''}</div>`;
   const kind=g.type==='d'?'ما دق بالحكم':'قاطع';
   if(g.step===1)return `<h2>قيد — ${kind}</h2><p>${g.type==='d'?'Tap the card he played instead of cutting with حكم.':'Tap the card he played instead of following suit.'}</p>${rows.map(r=>`<div class="gr"><span>Trick ${r.t+1}${r.cur?' (now)':''} · ${SY[r.cards[0].c.s]} led</span><div class="gc">${r.cards.map((x,i)=>{const can=team(x.p)===1&&i>0;return mini(x,can?`data-g="s,${r.t},${i}" tabindex="0" role="button"`:'',can?'pk':'off')}).join('')}</div></div>`).join('')}<div class="ops"><button data-g="b0" class="ps">Back</button></div>`;
   const later=gdLater(rows,g),need=g.type==='d'?'حكم':SN[g.led];
   return `<h2>قيد — the proof</h2><p>${NM[g.p]} played <b>${cs(g.cheat)}</b> on trick ${g.t+1} when ${SN[g.led]} was led. Tap the ${need} card he played later.</p><div class="gc">${later.length?later.map((x,i)=>mini(x,`data-g="e,${i}" tabindex="0" role="button"`,'pk')).join(''):`<p>${NM[g.p]} hasn't played any cards since then.</p>`}</div><div class="ops"><button data-g="b" class="ps">Back</button>${later.length?'':'<button data-g="e,-1">Call it anyway</button>'}</div>`}
-function gdClick(v){const g=G.gd,rows=gdRows();
+function gdClick(v){gdClickInner(v);gdShare()}
+function gdClickInner(v){const g=G.gd,rows=gdRows();
   if(v==='b0'){G.gd={step:0};render();return}
   if(v==='b'){G.gd={step:1,type:g.type};render();return}
   const[k,a,b]=v.split(',');
-  if(k==='t'){G.gd={step:1,type:a};render();return}
+  if(k==='t'){if(a==='r'){G.gd=null;pend=null;render();gdRes({type:'r',...gaidR()});return}G.gd={step:1,type:a};render();return}
   if(k==='s'){const r=rows.find(r=>r.t===+a),x=r.cards[+b];G.gd={step:2,type:g.type,t:+a,i:+b,p:x.p,cheat:x.c,led:r.cards[0].c.s,before:r.cards.slice(0,+b)};render();return}
   if(k==='e'){const ev=+a<0?null:gdLater(rows,g)[+a].c;G.gd=null;pend=null;render();gdRes({type:g.type,p:g.p,t:g.t,i:g.i,ei:+a,cheat:g.cheat,led:g.led,before:g.before,evid:ev})}}
+function gdWatchState(w){const g={step:w.step,type:w.type};if(w.step>=2){const r=gdRows().find(r=>r.t===w.t);const x=r&&r.cards[w.i];if(!x)return{step:1,type:w.type};Object.assign(g,{t:w.t,i:w.i,p:x.p,cheat:x.c,led:r.cards[0].c.s,before:r.cards.slice(0,w.i)})}return g}
 // rebuild a قيد from positions (trick, card index, proof index) using the host's own record
-function gaidFrom(type,t,i,ei){const rows=gdRows(),r=rows.find(r=>r.t===t);if(!r||!r.cards[i]||i<1)return null;const x=r.cards[i],g={type:type==='d'?'d':'q',t,i,p:x.p,cheat:x.c,led:r.cards[0].c.s,before:r.cards.slice(0,i)};const later=gdLater(rows,g);g.evid=ei>=0&&later[ei]?later[ei].c:null;return g}
+function gaidFrom(type,t,i,ei){if(type==='r')return gaidR();const rows=gdRows(),r=rows.find(r=>r.t===t);if(!r||!r.cards[i]||i<1)return null;const x=r.cards[i],g={type:type==='d'?'d':'q',t,i,p:x.p,cheat:x.c,led:r.cards[0].c.s,before:r.cards.slice(0,i)};const later=gdLater(rows,g);g.evid=ei>=0&&later[ei]?later[ei].c:null;return g}
 
 async function siwa(p=0){
   const a=await askP(p,'سوا Siwa?',[{k:'y',l:'Declare Siwa'},{k:'n',l:'Cancel',ps:1}],`<p>You claim every remaining trick with the cards in your hand. If you're wrong, ${TNm(1-team(p))} take the whole hand.</p>`,true);
@@ -588,7 +604,7 @@ async function bidding(){
   say(G.dealer,'أول');log(`${NM[G.dealer]}: أول`);await wait(500);
   for(let i=0;i<4;i++){const p=(G.dealer+1+i)%4,o=[];
     if(hok===null)o.push({k:'hokum',t:us,l:`حكم ${SY[us]}`});
-    o.push({k:'sun',l:'صن'});if(hok===null&&i>=2)o.push({k:'ashkal',l:'أشكل'});o.push({k:'pass',l:PASS(p,1)});
+    o.push({k:'sun',l:'صن'});if(i>=2)o.push({k:'ashkal',l:'أشكل'});o.push({k:'pass',l:PASS(p,1)});
     G.turn=p;render();
     const ks=G.H[p].length===5&&G.H[p].every(c=>'789'.includes(c.r));if(ks)o.unshift({k:'kasho',l:'كاشو'});
     const a=HUM(p)?await askP(p,'Round 1 — your call',o,`<p>Face-up card: <b>${cs(G.up)}</b>${hok!==null?` · ${NM[hok]} called حكم`:''}</p>`,true):await botBid(p,1,o,hok,i);
@@ -601,9 +617,9 @@ async function bidding(){
   }
   if(hok!==null){
     // players who bid before the حكم get one more chance to take it as صن — teammates included
-    for(let i=0;i<hokI;i++){const p=(G.dealer+1+i)%4,o=[{k:'sun',l:'صن'},{k:'pass',l:PASS(p,1)}];G.turn=p;render();
+    for(let i=0;i<hokI;i++){const p=(G.dealer+1+i)%4,o=[{k:'sun',l:'صن'},...(i>=2?[{k:'ashkal',l:'أشكل'}]:[]),{k:'pass',l:PASS(p,1)}];G.turn=p;render();
       const a=HUM(p)?await askP(p,'Take it as صن?',o,`<p>${NM[hok]} called حكم ${SY[us]}${team(hok)===team(p)?' (your partner)':''}. You can still switch it to صن.</p>`,true):await botBid(p,1,o,hok,i);
-      say(p,a.l);if(a.k==='sun')return{type:'sun',buyer:await qablak(p,1)}}
+      say(p,a.l);if(a.k==='sun')return{type:'sun',buyer:await qablak(p,1)};if(a.k==='ashkal')return{type:'sun',buyer:part(p),ashkal:p}}
     // everyone passed on the حكم: the bidder may flip it to صن
     G.turn=hok;render();
     const fo=[{k:'flip',l:'يقلب صن'},{k:'keep',l:`حكم ${SY[us]}`}];
@@ -661,12 +677,17 @@ async function botBid(p,round,o,hok,i){
   if(round===2){if(sunScore(h)>=6)return{k:'sun'};let bs=null,bv=5.4;for(const s of SU)if(s!==G.up.s){const v=hokScore(h,s);if(v>bv){bv=v;bs=s}}
     return bs?{k:'h2',t:bs}:{k:'pass'}}
   if(round===1){const c=h.concat(G.up),ss=sunScore(c);
-    if(hok!==null){if(hok!==p&&ss>=(team(hok)===team(p)?7.8:7.2))return get('sun');return pass}
+    if(hok!==null){if(hok!==p&&ss>=(team(hok)===team(p)?7.8:7.2))return get('sun');if(get('ashkal')&&team(hok)!==team(p)&&G.up.r==='A'&&sunScore(h)>=4.5)return get('ashkal');return pass}
     if(ss>=6.4)return get('sun');
     if(get('ashkal')&&G.up.r==='A'&&sunScore(h)>=4)return get('ashkal');
     if(hokScore(c,G.up.s)>=6)return get('hokum');return pass}
 }
 
+// صن: only دبل, only for a team under 100 against a team at 100+
+async function sunDouble(side){const ds=[0,1,2,3].filter(p=>team(p)===side),hp=ds.find(HUM);let yes,who;
+  if(hp!==undefined){yes=(await askP(hp,'دبل on صن?',[{k:'y',l:'دبل'},{k:'n',l:'No thanks',ps:1}],`<p>You're under 100 and they're over, so you can double this صن (×2). Doubled hands are winner-takes-all.</p>`,true)).k==='y';who=hp}
+  else{await wait(700);let bv=-9;for(const p of ds){const v=sunScore(G.H[p]);if(v>bv){bv=v;who=p}}yes=bv>=8}
+  if(yes){G.mult=2;say(who,'دبل!');log(`${NM[who]}: دبل! (صن ×2)`);render()}}
 async function doubling(start=0){
   const st=[{l:'دبل',v:2,th:8},{l:'ثري',v:3,th:10},{l:'فور',v:4,th:11},{l:'قهوة',v:'g',th:13}].slice(start);
   let side=start%2?team(G.ct.buyer):1-team(G.ct.buyer);
@@ -689,14 +710,14 @@ function findProj(h){const sun=G.ct.type==='sun',out=[];
 function beats(a,b){const t=T();if(t){if(a.s===t&&b.s!==t)return true;if(b.s===t&&a.s!==t)return false;if(a.s===t)return TO[a.r]>TO[b.r]}
   return a.s===b.s&&SO[a.r]>SO[b.r]}
 function winIdx(tr){let w=0;for(let i=1;i<tr.length;i++)if(beats(tr[i].c,tr[w].c))w=i;return w}
-function legal(p){const h=G.H[p],tr=G.trick;if(!tr.length)return h.slice();
+function legal(p){const h=G.H[p],tr=G.trick;if(!tr.length){const t=T();if(t&&G.mult!==1){const nt=h.filter(c=>c.s!==t);if(nt.length)return nt}return h.slice()}
   const led=tr[0].c.s,t=T(),sm=h.filter(c=>c.s===led),wi=winIdx(tr),wc=tr[wi].c;
   if(t&&led===t){if(!sm.length)return h.slice();const hi=sm.filter(c=>TO[c.r]>TO[wc.r]);return hi.length?hi:sm}
   if(sm.length)return sm;if(!t)return h.slice();
   const tr_=h.filter(c=>c.s===t);if(!tr_.length||team(tr[wi].p)===team(p))return h.slice();
   if(wc.s===t){const hi=tr_.filter(c=>TO[c.r]>TO[wc.r]);return hi.length?hi:h.slice()}
   return tr_}
-function playCard(p,c){const h=G.H[p];h.splice(h.findIndex(x=>same(x,c)),1);G.trick.push({p,c,j:Math.round(Math.random()*14-7)});G.played.push(c);
+function playCard(p,c){const h=G.H[p];if(!G.trick.length){const t=T();G.leadIllegal=!!(t&&G.mult!==1&&c.s===t&&h.some(x=>x.s!==t))}h.splice(h.findIndex(x=>same(x,c)),1);G.trick.push({p,c,j:Math.round(Math.random()*14-7)});G.played.push(c);
   if(G.bal===p&&c.s===T()&&(c.r==='K'||c.r==='Q')&&++G.balN===2){say(p,'بلوت!');log(`${NM[p]}: بلوت! (+2)`)}}
 
 function botCard(p){
@@ -727,6 +748,22 @@ function botCard(p){
   return low(L)}
 
 function humanCard(){return new Promise((res,rej)=>{pend={rej};G.wait=res;render()})}
+// people can break the rules on purpose; opponent bots catch it half the time
+function noteCheat(p,c){const L=legal(p);if(L.some(x=>same(x,c)))return;const tr=G.trick,h=G.H[p];
+  const type=!tr.length?'r':h.some(x=>x.s===tr[0].c.s)?'q':'d';
+  G.cheats.push({p,t:G.tn,i:tr.length,c,type,led:tr.length?tr[0].c.s:c.s,before:tr.slice(),human:true})}
+const oppBot=p=>[0,1,2,3].find(x=>team(x)!==team(p)&&!HUM(x));
+function botSpotLead(p){const tr=G.trick;if(!tr.length)return null;
+  const x=G.cheats.find(k=>k.human&&k.type==='r'&&k.t===G.tn&&!k.rolled&&team(k.p)!==team(p));if(!x)return null;x.rolled=true;
+  if(Math.random()>=.5)return null;return{by:p,g:gaidR()}}
+function botSpotProof(p,c){const t=T();
+  for(const x of G.cheats){if(!x.human||x.rolled||x.p!==p||x.type==='r')continue;
+    const proof=x.type==='q'?c.s===x.led:!!t&&c.s===t;if(!proof)continue;
+    x.rolled=true;const by=oppBot(p);if(by===undefined||Math.random()>=.5)continue;
+    return{by,g:{type:x.type,t:x.t,i:x.i,p,cheat:x.c,led:x.led,before:x.before,evid:c}}}return null}
+async function callByBot(sp){say(sp.by,'قيد!');log(`${NM[sp.by]}: قيد!`);resolveProj();await wait(1100)}
+function gaidR(){const tr=G.trick;if(!tr.length)return{type:'r',t:G.tn,i:0,p:-1,cheat:null,led:null,before:[],evid:null};
+  return{type:'r',t:G.tn,i:0,p:tr[0].p,cheat:tr[0].c,led:tr[0].c.s,before:[],evid:null,illegal:!!G.leadIllegal}}
 // a decision from any person: this browser, or a friend over the network
 function askP(p,title,opts,html='',bar=false){return CTRL[p]==='net'?netAsk(p,title,opts,html,bar):ask(title,opts,html,bar)}
 async function cardP(p){if(CTRL[p]==='net')return netCard(p);const a=await humanCard();if(a.act)return a;const fire=!!G.fire;G.fire=false;return{c:a,fire}}
@@ -753,7 +790,7 @@ function render(){if(!G)return;
   $('live').innerHTML=ct?`This hand — Us: <b>${G.tricks[0]}</b> tricks, ${G.abnat[0]} abnat · Them: <b>${G.tricks[1]}</b>, ${G.abnat[1]}`:'';
   let h='';
   for(let p=0;p<4;p++){const on=G.turn===p||G.win===p;
-    h+=`<div class="seat p${p} ${on?'on':''}">${p===0?'':`<div class="backs">${G.H[p].map((_,i,a)=>`<i style="--k:${(i-(a.length-1)/2).toFixed(1)}"></i>`).join('')}</div>`}<div class="nm"><i class="av">${NM[p][0]}</i>${NM[p]}${p===2?' · شريكك':''}${G.dealer===p?'<span class="chip">D</span>':''}${ct&&ct.buyer===p?`<span class="chip ct">${ct.type==='sun'?'صن':`حكم <b class="${'HD'.includes(ct.trump)?'rs':''}">${SY[ct.trump]}</b>`}</span>`:''}</div>${G.bub[p]?`<div class="bub" style="animation-delay:-${Math.min(1000,Math.round(performance.now()-((G.bubT||{})[p]||0)))}ms">${G.bub[p]}</div>`:''}</div>`}
+    h+=`<div class="seat p${p} ${on?'on':''}">${p===0?'':`<div class="backs">${G.H[p].map((_,i,a)=>`<i style="--k:${(i-(a.length-1)/2).toFixed(1)}"></i>`).join('')}</div>`}<div class="nm"><i class="av">${NM[p][0]}</i>${NM[p]}${p===2?' · شريكك':''}${ct&&ct.buyer===p?`<span class="chip ct">${ct.type==='sun'?'صن':`حكم <b class="${'HD'.includes(ct.trump)?'rs':''}">${SY[ct.trump]}</b>`}</span>`:''}</div>${G.dealer===p?'<div class="dl">الموزع</div>':''}${G.bub[p]?`<div class="bub" style="animation-delay:-${Math.min(1000,Math.round(performance.now()-((G.bubT||{})[p]||0)))}ms">${G.bub[p]}</div>`:''}</div>`}
   h+=`<div class="ctr">${G.showDeck?'<div class="cd back dk"></div>':''}${G.up?cardH(G.up,'upc'):''}${G.trick.map(x=>cardH(x.c,'tc').replace('<div class="cd',`<div data-p="${x.p}" style="transform:translate(-50%,-50%) translate(${OFF[x.p]}) rotate(${ROT[x.p]+x.j}deg)" class="cd`)).join('')}</div>`;
   if(G.proof)h+=`<div class="proof q${G.proof.p}">${G.proof.cards.map(c=>cardH(c)).join('')}</div>`;
   if(G.show){const n=G.show.length;h+=`<div class="fan">${G.show.map((c,i)=>{const k=i-(n-1)/2,r=k*7;return cardH(c).replace('<div class="cd',`<div data-r="${r}" style="left:calc(50% + ${k*.62}*var(--cw) - var(--cw)/2);top:calc(50% - var(--cw)*.7 + ${Math.round(k*k*2.2)}px);transform:rotate(${r}deg)" class="cd`)}).join('')}</div>`}
@@ -762,6 +799,7 @@ function render(){if(!G)return;
   if(P&&!P.bar)ui+=`<div class="pn"><div><h2>${P.title}</h2>${P.html}${btns}</div></div>`;
   else if(!P&&G.info&&NET.mode==='client')ui+=`<div class="pn"><div><h2>${G.info.title}</h2>${G.info.html}<p class="wh">Waiting for the host…</p></div></div>`;
   if(G.gd)ui+=`<div class="pn"><div class="gd">${gdHtml()}</div></div>`;
+  else if(G.gdw&&G.gdw.by!==0)ui+=`<div class="pn"><div class="gd watch"><p class="wtag">${NM[G.gdw.by]} is calling قيد…</p>${gdHtml(gdWatchState(G.gdw)).replace(/ data-g="[^"]*"/g,'').replace(/ tabindex="0" role="button"/g,'')}</div></div>`;
   $('tblIn').innerHTML=h;if($('ui').dataset.h!==ui){$('ui').innerHTML=ui;$('ui').dataset.h=ui}
   let bh=P&&P.bar?`<div class="bt"><b>${P.title}</b>${P.html}</div>${btns}`:'';
   if(!bh&&G.phase==='play'&&!G.gd){const my=!!G.wait&&!P;
@@ -769,12 +807,12 @@ function render(){if(!G)return;
       bh=`<div class="bt"><b>مشاريع — declare your projects</b><p>Tap سرا twice for two. Only projects you really hold count, and only those are shown to the table.</p></div><div class="ops">${b(20,'سرا'+(d[20]?' ×'+d[20]:''))}${b(50,'50')}${b(100,'100')}${G.ct.type==='sun'?b(400,'400'):''}<button data-a="pd">Done</button></div>`}
     else{const dl=DN(G.decl[0]);bh=`<div class="ops act"><button data-a="proj" ${G.declOpen[0]&&!P?'':'disabled'}>مشاريع${dl?` · ${dl}`:''}</button><button data-a="siwa" ${my&&!G.trick.length?'':'disabled'}>سوا</button><button data-a="gaid" ${my&&(G.hist.length||G.trick.some(x=>team(x.p)===1))?'':'disabled'}>قيد</button><button data-a="fire" class="fire${G.fire?' lit':''}" aria-pressed="${!!G.fire}" title="Slam your next card">🔥</button></div>`}}
   if($('bids').dataset.h!==bh){$('bids').innerHTML=bh;$('bids').dataset.h=bh}
-  const L=G.wait?legal(0):[],hd=$('hand'),old={};
+  const L=G.wait?legal(0):[],hd=$('hand'),old={},anyOk=!!G.wait;
   for(const e of hd.children)old[e.dataset.k]=e.getBoundingClientRect().left;
   hd.className='hand'+(G.wait?' wt':'');
-  hd.innerHTML=G.H[0].map((c,i)=>{const ok=L.some(x=>same(x,c)),k=ck(c);return cardH(c,ok?'ok':'').replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="Play '+cs(c)+'"':''} class="cd`)}).join('');
+  hd.innerHTML=G.H[0].map((c,i)=>{const lg=L.some(x=>same(x,c)),ok=anyOk,k=ck(c);return cardH(c,(ok?'ok':'')+(lg?' lg':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="Play '+cs(c)+'"':''} class="cd`)}).join('');
   if(!RM)for(const e of hd.children){const o=old[e.dataset.k];if(o==null)continue;const dx=o-e.getBoundingClientRect().left;if(Math.abs(dx)>1)e.animate([{translate:`${dx}px 0`},{translate:'0 0'}],{duration:260*speed,easing:'cubic-bezier(.25,.75,.35,1)'})}
-  $('hint').textContent=G.wait&&G.declOpen&&G.declOpen[0]&&G.tn===0?'Your turn — declare projects with مشاريع before you play.':G.wait?(G.trick.length?'Your turn — highlighted cards are legal.':'Your lead — play any card.'):G.panel?'':G.phase==='bid'&&G.turn>0?`${NM[G.turn]} is thinking…`:'';
+  $('hint').textContent=G.wait&&G.declOpen&&G.declOpen[0]&&G.tn===0?'Your turn — declare projects with مشاريع before you play.':G.wait?(G.trick.length?'Your turn — raised cards follow the rules. You can play any card, but you might get caught.':'Your lead — play any card.'):G.panel?'':G.phase==='bid'&&G.turn>0?`${NM[G.turn]} is thinking…`:'';
   const s=stats();$('stats').textContent=`Your record on this device: ${s.w} won, ${s.l} lost.`;
   castSoon();$('spd').textContent='Speed: '+(speed===1?'normal':'fast');$('snd').textContent='Sound: '+(muted?'off':'on');$('snd').setAttribute('aria-pressed',String(!muted))}
 function renderLog(){$('log').innerHTML=G.log.map(m=>`<li>${m}</li>`).join('');castSoon()}
@@ -874,12 +912,13 @@ function hostRecv(conn,m){if(!m||typeof m!=='object')return;const id=conn.peer;
   if(!NET.started)return;const p=seatOfPeer(id);if(p==null||CTRL[p]!=='net')return;
   if(m.t==='chat'){chatPost(p,String(m.text||''));return}
   if(m.t==='decl'){if(G&&G.decl&&G.declOpen&&G.declOpen[p]){const d={};for(const v of[20,50,100,400])d[v]=Math.max(0,Math.min(v===20?2:1,(+((m.decl||{})[v])||0)));G.decl[p]=d}return}
+  if(m.t==='gdv'){G.gdw=m.gd&&typeof m.gd==='object'?{by:p,step:+m.gd.step||0,type:String(m.gd.type||'').slice(0,1),t:+m.gd.t,i:+m.gd.i}:null;render();return}
   const R=NET.req;if(!R||R.p!==p||m.id!==R.id)return;
   if(m.t==='ans'&&R.kind==='ask'){const o=R.opts[+m.i];if(o){NET.req=null;R.res(o)}return}
   if(R.kind!=='card')return;
-  if(m.t==='play'){const c=R.legal.find(x=>m.c&&x.r===m.c.r&&x.s===m.c.s);if(c){NET.req=null;R.res({c,fire:!!m.fire})}return}
+  if(m.t==='play'){const c=G.H[p].find(x=>m.c&&x.r===m.c.r&&x.s===m.c.s);if(c){NET.req=null;R.res({c,fire:!!m.fire})}return}
   if(m.t==='act'&&m.act==='siwa'&&!G.trick.length){NET.req=null;R.res({act:'siwa'});return}
-  if(m.t==='gaid'){const g=gaidFrom(m.type,+m.tk,+m.i,+m.ei);if(g&&team(g.p)!==team(p)){NET.req=null;R.res({act:'gaid',g})}}}
+  if(m.t==='gaid'){const g=gaidFrom(m.type,+m.tk,+m.i,+m.ei);if(g&&(g.type==='r'||team(g.p)!==team(p))){NET.req=null;G.gdw=null;R.res({act:'gaid',g})}}}
 function hostLost(id){if(!NET.people[id])return;delete NET.people[id];const p=seatOfPeer(id);
   if(p!=null){NET.seats[p]={kind:'bot'};
     if(NET.started&&CTRL[p]==='net'){CTRL[p]='bot';log(`${NM[p]} left the table — a bot takes over the seat.`);
@@ -895,7 +934,7 @@ function snap(s){const now=performance.now(),R=NET.req&&NET.req.p===s?NET.req:nu
   for(const k in G.bub||{})if(G.bub[k])ba[k]=Math.round(now-((G.bubT||{})[k]||now));
   return{seat:s,names:NM.slice(),H:G.H[s]||[],n:G.H.map(h=>h.length),up:G.up||null,showDeck:!!G.showDeck,trick:G.trick||[],bub:G.bub||{},bubA:ba,
     dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,proof:G.proof||null,
-    hist:G.hist||[],tn:G.tn||0,log:(G.log||[]).slice(0,14),declOpen:!!(G.declOpen&&G.declOpen[s]),info:P&&!P.bar?{title:P.title,html:P.html}:null,
+    hist:G.hist||[],tn:G.tn||0,log:(G.log||[]).slice(0,14),gdw:G.gd?{by:0,step:G.gd.step,type:G.gd.type||'',t:G.gd.t,i:G.gd.i}:(G.gdw||null),declOpen:!!(G.declOpen&&G.declOpen[s]),info:P&&!P.bar?{title:P.title,html:P.html}:null,
     req:R?(R.kind==='card'?{id:R.id,kind:'card'}:{id:R.id,kind:'ask',title:R.title,opts:R.ropts,html:R.html,bar:R.bar}):null}}
 function hostStart(){NET.started=true;NET.mode='host';
   for(let p=0;p<4;p++){const st=NET.seats[p];CTRL[p]=p===0?'me':st.kind==='net'?'net':'bot';NM[p]=p===0?NET.name:st.kind==='net'?st.name:BOTNM[p]}
@@ -923,7 +962,7 @@ async function startClient(){await stopRun();NET.mode='client';$('fx').innerHTML
   G={score:[0,0],dealer:0,log:['Connected — waiting for the first deal…'],H:[[],[],[],[]],bub:{},trick:[],ct:null,panel:null,tricks:[0,0],abnat:[0,0],
     decl:[{20:0,50:0,100:0,400:0}],declOpen:[false],pmenu:false,fire:false,hist:[],phase:''};render();renderLog()}
 function clientWait(id){return a=>{G.cardDone=id;
-  if(a&&a.act==='gaid'){gaidMenu().then(g=>{if(g)netSend({t:'gaid',id,type:g.type,tk:g.t,i:g.i,ei:g.ei})}).catch(()=>{});return}
+  if(a&&a.act==='gaid'){netSend({t:'gdv',gd:{step:0}});gaidMenu().then(g=>{if(g)netSend({t:'gaid',id,type:g.type,tk:g.t,i:g.i,ei:g.ei})}).catch(()=>{});return}
   if(a&&a.act==='siwa'){netSend({t:'act',id,act:'siwa'});return}
   netSend({t:'play',id,c:{r:a.r,s:a.s},fire:!!G.fire});G.fire=false}}
 function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s)%4,tv=a=>[a[s%2],a[(s+1)%2]];
@@ -933,7 +972,8 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   Object.assign(G,{score:tv(S.score),tricks:tv(S.tricks),abnat:tv(S.abnat),dealer:R(S.dealer),turn:S.turn>=0?R(S.turn):-1,win:S.win!=null?R(S.win):null,
     ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,proof:S.proof?{p:R(S.proof.p),cards:S.proof.cards}:null,
     H:[0,1,2,3].map(v=>v===0?S.H:Array(S.n[A(v)]).fill(0)),trick:S.trick.map(x=>({...x,p:R(x.p)})),bub,bubT,
-    hist:S.hist.map(h=>({t:h.t,w:R(h.w),cards:h.cards.map(x=>({...x,p:R(x.p)}))})),tn:S.tn,log:S.log,info:S.info,declOpen:[S.declOpen]});
+    hist:S.hist.map(h=>({t:h.t,w:R(h.w),cards:h.cards.map(x=>({...x,p:R(x.p)}))})),tn:S.tn,log:S.log,info:S.info,declOpen:[S.declOpen],
+    gdw:S.gdw&&S.gdw.by!==s?{...S.gdw,by:R(S.gdw.by)}:null});
   if(S.phase!=='play'&&S.tn===0&&!S.declOpen)G.decl=[{20:0,50:0,100:0,400:0}];else G.decl=prevDecl||[{20:0,50:0,100:0,400:0}];
   if(!S.declOpen)G.pmenu=false;
   const rq=S.req;
