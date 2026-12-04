@@ -550,7 +550,9 @@ function gaidCalc(g,by=0){const cb=team(by),sun=G.ct.type==='sun',t=T(),ev=g.evi
   const theirs=G.hist.filter(h=>team(h.w)===team(g.p)).map(h=>h.t);
   const kp=sun&&theirs.every(x=>x===g.t);
   const val=kp?44:sun?26:16,r={special:true,pts:[0,0],note:''};
-  if(ok){r.pts[cb]=val;G.caught=true;r.note=`${NM[by]}: قيد (${kind}) — correct! ${g.type==='r'?`${NM[g.p]} led ${cs(g.cheat)} (حكم) in a doubled hand`:`${NM[g.p]} played ${cs(g.cheat)} on trick ${g.t+1} while holding ${cs(ev)}`}. ${TNm(cb)} take ${val}${kp?' (he blocked a Kaboot)':''}.`}
+  // doubled حكم: a correct قيد is multiplied (دبل ×2, ثري ×3, فور ×4; قهوة wins the game); a wrong one stays a flat 16
+  const dm=!sun&&G.mult!==1?G.mult:1,pay=dm==='g'?val:val*dm;
+  if(ok){r.pts[cb]=pay;if(dm==='g')r.game=cb;G.caught=true;r.note=`${NM[by]}: قيد (${kind}) — correct! ${g.type==='r'?`${NM[g.p]} led ${cs(g.cheat)} (حكم) in a doubled hand`:`${NM[g.p]} played ${cs(g.cheat)} on trick ${g.t+1} while holding ${cs(ev)}`}. ${TNm(cb)} take ${dm==='g'?'the whole game (قهوة)':pay}${dm!==1&&dm!=='g'?` (16 ×${dm})`:''}${kp?' (he blocked a Kaboot)':''}.`}
   else{r.pts[1-cb]=val;r.note=`${NM[by]}: wrong قيد (${kind}) — ${why}. ${TNm(1-cb)} take ${val}.`}
   log(r.note);return r}
 
