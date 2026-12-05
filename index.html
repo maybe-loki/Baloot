@@ -812,7 +812,7 @@ function render(){if(!G)return;
   const L=G.wait?legal(0):[],hd=$('hand'),old={},anyOk=!!G.wait;
   for(const e of hd.children)old[e.dataset.k]=e.getBoundingClientRect().left;
   hd.className='hand'+(G.wait?' wt':'');
-  hd.innerHTML=G.H[0].map((c,i)=>{const lg=L.some(x=>same(x,c)),ok=anyOk,k=ck(c);return cardH(c,(ok?'ok':'')+(lg?' lg':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="Play '+cs(c)+'"':''} class="cd`)}).join('');
+  hd.innerHTML=G.H[0].map((c,i)=>{const lg=L.some(x=>same(x,c)),ok=anyOk,k=ck(c);return cardH(c,(ok?'ok':'')+(lg?' lg':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="Play '+cs(c)+'"':''} class="cd`)}).reverse().join('');
   if(!RM)for(const e of hd.children){const o=old[e.dataset.k];if(o==null)continue;const dx=o-e.getBoundingClientRect().left;if(Math.abs(dx)>1)e.animate([{translate:`${dx}px 0`},{translate:'0 0'}],{duration:260*speed,easing:'cubic-bezier(.25,.75,.35,1)'})}
   $('hint').textContent=G.wait&&G.declOpen&&G.declOpen[0]&&G.tn===0?'Your turn — declare projects with مشاريع before you play.':G.wait?(G.trick.length?'Your turn — raised cards follow the rules. You can play any card, but you might get caught.':'Your lead — play any card.'):G.panel?'':G.phase==='bid'&&G.turn>0?`${NM[G.turn]} is thinking…`:'';
   const s=stats();$('stats').textContent=`Your record on this device: ${s.w} won, ${s.l} lost.`;
