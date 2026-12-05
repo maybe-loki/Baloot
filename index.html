@@ -474,7 +474,7 @@ async function playHand(){
   await dealAnim(full);await wait(0);G.phase='bid';
   log(`Face-up card: ${cs(G.up)}`);render();
   const ct=await bidding();
-  if(ct&&ct.kasho!=null){const k=ct.kasho;G.show=G.H[k].slice();if(k===0)G.H[0]=[];render();
+  if(ct&&ct.kasho!=null){const k=ct.kasho;G.show=G.H[k].slice();G.showJ=messy(G.show.length);if(k===0)G.H[0]=[];render();
     log(`${NM[k]}: كاشو! ${G.show.map(cs).join(' ')} — ${NM[G.dealer]} deals again.`);
     await wait(2200);G.show=null;G.bub={};G.showDeck=false;G.keepDealer=true;render();return}
   if(!ct){log(`${NM[G.dealer]}: ورق — everyone passed, new deal.`);G.bub={};await wait(1000);G.showDeck=false;return}
@@ -606,12 +606,14 @@ function gdWatchState(w){const g={step:w.step,type:w.type};if(w.step>=2){const r
 // rebuild a قيد from positions (trick, card index, proof index) using the host's own record
 function gaidFrom(type,t,i,ei){if(type==='r')return gaidR();const rows=gdRows(),r=rows.find(r=>r.t===t);if(!r||!r.cards[i]||i<1)return null;const x=r.cards[i],g={type:type==='d'?'d':'q',t,i,p:x.p,cheat:x.c,led:r.cards[0].c.s,before:r.cards.slice(0,i)};const later=gdLater(rows,g);g.evid=ei>=0&&later[ei]?later[ei].c:null;return g}
 
+// a careless toss: each card lands a bit off, turned at its own angle, some on top of others
+function messy(n){const z=[...Array(n).keys()].sort(()=>Math.random()-.5);return[...Array(n)].map((_,i)=>({x:(Math.random()-.5)*.55,y:(Math.random()-.5)*.8,r:(Math.random()-.5)*48,z:z[i]}))}
 async function siwa(p=0){
   const a=await askP(p,'سوا Siwa?',[{k:'y',l:'Declare Siwa'},{k:'n',l:'Cancel',ps:1}],`<p>You claim every remaining trick with the cards in your hand. If you're wrong, ${TNm(1-team(p))} take the whole hand.</p>`,true);
   if(a.k!=='y')return null;
   resolveProj();say(p,'سوا!');log(`${NM[p]}: سوا!`);
   const cards=G.H[p].slice(),fromR=p===0?[...$('hand').children].map(rc):cards.map(()=>rc(q(`#tblIn .seat.p${p} .nm`)));
-  G.H[p]=[];G.show=cards;render();
+  G.H[p]=[];G.show=cards;G.showJ=messy(cards.length);render();
   const els=[...document.querySelectorAll('#tblIn .fan .cd')];
   if(!RM){els.forEach(e=>e.style.visibility='hidden');
     await Promise.all(els.map((e,i)=>fly(cardH(cards[i]),fromR[i],rc(e),{dur:560,delay:i*85,r0:-25+Math.random()*10,r1:+e.dataset.r,s0:1.1,ease:'cubic-bezier(.2,.9,.3,1.12)'}).then(()=>{if(e.isConnected)e.style.visibility=''})));
@@ -829,7 +831,7 @@ function render(){if(!G)return;playEsnd();
     h+=`<div class="seat p${p} ${on?'on':''}">${p===0?'':`<div class="backs">${G.H[p].map((_,i,a)=>`<i style="--k:${(i-(a.length-1)/2).toFixed(1)}"></i>`).join('')}</div>`}<div class="nm"><i class="av">${NM[p][0]}</i>${NM[p]}${p===2?' · شريكك':''}${ct&&ct.buyer===p?`<span class="chip ct">${ct.type==='sun'?'صن':`حكم <b class="${'HD'.includes(ct.trump)?'rs':''}">${SY[ct.trump]}</b>`}</span>`:''}</div>${G.dealer===p?'<div class="dl">الموزع</div>':''}${G.bub[p]?`<div class="bub" style="animation-delay:-${Math.min(1000,Math.round(performance.now()-((G.bubT||{})[p]||0)))}ms">${G.bub[p]}</div>`:''}</div>`}
   h+=`<div class="ctr">${G.showDeck?'<div class="cd back dk"></div>':''}${G.up?cardH(G.up,'upc'):''}${G.trick.map(x=>cardH(x.c,'tc').replace('<div class="cd',`<div data-p="${x.p}" style="transform:translate(-50%,-50%) translate(${OFF[x.p]}) rotate(${ROT[x.p]+x.j}deg)" class="cd`)).join('')}</div>`;
   for(const pr of G.proofs||[])h+=`<div class="proof q${pr.p}">${pr.cards.map(c=>cardH(c)).join('')}</div>`;
-  if(G.show){const n=G.show.length;h+=`<div class="fan">${G.show.map((c,i)=>{const k=i-(n-1)/2,r=k*7;return cardH(c).replace('<div class="cd',`<div data-r="${r}" style="left:calc(50% + ${k*.62}*var(--cw) - var(--cw)/2);top:calc(50% - var(--cw)*.7 + ${Math.round(k*k*2.2)}px);transform:rotate(${r}deg)" class="cd`)}).join('')}</div>`}
+  if(G.show){const n=G.show.length,J=G.showJ&&G.showJ.length===n?G.showJ:G.show.map(()=>({x:0,y:0,r:0}));h+=`<div class="fan">${G.show.map((c,i)=>{const k=i-(n-1)/2,j=J[i],r=Math.round(k*5+j.r);return cardH(c).replace('<div class="cd',`<div data-r="${r}" style="left:calc(50% + ${(k*.7+j.x).toFixed(2)}*var(--cw) - var(--cw)/2);top:calc(50% - var(--cw)*.7 + ${(j.y).toFixed(2)}*var(--cw));transform:rotate(${r}deg);z-index:${j.z??i}" class="cd`)}).join('')}</div>`}
   const P=G.panel,btns=P?`<div class="ops">${P.opts.map((o,i)=>`<button data-o="${i}" class="${o.k==='pass'||o.ps?'ps':''}">${o.l}</button>`).join('')}</div>`:'';
   let ui='';
   if(P&&!P.bar)ui+=`<div class="pn"><div><h2>${P.title}</h2>${P.html}${btns}</div></div>`;
@@ -1011,7 +1013,7 @@ function castSoon(){if(NET.mode!=='host'||!NET.started||castT)return;castT=setTi
 function snap(s){const now=performance.now(),R=NET.req&&NET.req.p===s?NET.req:null,P=G.panel,ba={};
   for(const k in G.bub||{})if(G.bub[k])ba[k]=Math.round(now-((G.bubT||{})[k]||now));
   return{seat:s,names:NM.slice(),H:G.H[s]||[],n:G.H.map(h=>h.length),up:G.up||null,showDeck:!!G.showDeck,trick:G.trick||[],bub:G.bub||{},bubA:ba,
-    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,proofs:G.proofs||[],esnd:G.esnd||null,sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
+    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,showJ:G.showJ||null,proofs:G.proofs||[],esnd:G.esnd||null,sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
     hist:G.hist||[],tn:G.tn||0,log:(G.log||[]).slice(0,14),gdw:G.gd?{by:0,step:G.gd.step,type:G.gd.type||'',t:G.gd.t,i:G.gd.i}:(G.gdw||null),declOpen:!!(G.declOpen&&G.declOpen[s]),info:P&&!P.bar?{title:P.title,html:P.html}:null,
     req:R?(R.kind==='card'?{id:R.id,kind:'card'}:{id:R.id,kind:'ask',title:R.title,opts:R.ropts,html:R.html,bar:R.bar}):null}}
 function hostStart(){NET.started=true;NET.mode='host';
@@ -1048,7 +1050,7 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   for(let v=0;v<4;v++)NM[v]=cleanName(S.names[A(v)])||BOTNM[v];
   const bub={},bubT={},now=performance.now();for(const k in S.bub)if(S.bub[k]){bub[R(+k)]=S.bub[k];bubT[R(+k)]=now-((S.bubA||{})[k]||0)}
   Object.assign(G,{score:tv(S.score),tricks:tv(S.tricks),abnat:tv(S.abnat),dealer:R(S.dealer),turn:S.turn>=0?R(S.turn):-1,win:S.win!=null?R(S.win):null,
-    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,esnd:S.esnd||null,sumPop:S.sumPop||null,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
+    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,showJ:S.showJ||null,esnd:S.esnd||null,sumPop:S.sumPop||null,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
     H:[0,1,2,3].map(v=>v===0?S.H:Array(S.n[A(v)]).fill(0)),trick:S.trick.map(x=>({...x,p:R(x.p)})),bub,bubT,
     hist:S.hist.map(h=>({t:h.t,w:R(h.w),cards:h.cards.map(x=>({...x,p:R(x.p)}))})),tn:S.tn,log:S.log,info:S.info,declOpen:[S.declOpen],
     gdw:S.gdw&&S.gdw.by!==s?{...S.gdw,by:R(S.gdw.by)}:null});
