@@ -479,11 +479,12 @@ async function playHand(){
     await wait(2200);G.show=null;G.bub={};G.showDeck=false;G.keepDealer=true;render();return}
   if(!ct){log(`${NM[G.dealer]}: ورق — everyone passed, new deal.`);G.bub={};await wait(1000);G.showDeck=false;return}
   G.ct=ct;const b=ct.buyer;sortAll();render();
-  await wait(400);G.bub={};await dealRest(b);
   log(`${NM[b]}: ${CN(ct)}${ct.ashkal!=null?` (أشكل from ${NM[ct.ashkal]})`:''}`);
-  render();
+  await wait(400);G.bub={};render();
+  // دبل / ثري / فور / قهوة are called on the first 5 cards, before the rest are dealt
   if(ct.type==='hokum'){if(ct.dbl!=null){G.mult=2;render();await doubling(1)}else await doubling()}
-  else{const b=team(ct.buyer),d=1-b;if(G.score[b]>=100&&G.score[d]<100)await sunDouble(d)}
+  else{const tb=team(ct.buyer),d=1-tb;if(G.score[tb]>=100&&G.score[d]<100)await sunDouble(d)}
+  await wait(300);G.bub={};await dealRest(b);render();
   if(ct.type==='hokum')for(let p=0;p<4;p++)if(G.H[p].some(c=>c.s===ct.trump&&c.r==='K')&&G.H[p].some(c=>c.s===ct.trump&&c.r==='Q'))G.bal=p;
   G.pj=[0,1,2,3].map(p=>HUM(p)?[]:findProj(G.H[p]));G.myProj=[0,1,2,3].map(p=>findProj(G.H[p]));
   Object.assign(G,{said:['','','',''],proofs:[],show:null,fire:false,decl:[0,1,2,3].map(()=>({20:0,50:0,100:0,400:0})),pmenu:false,declOpen:[true,true,true,true],projDone:false,hist:[],cheats:[],caught:false,phase:'play',bub:{},tn:0});
@@ -713,14 +714,14 @@ async function botBid(p,round,o,hok,i){
 // صن: only دبل, only for a team under 100 against a team at 100+
 async function sunDouble(side){const ds=[0,1,2,3].filter(p=>team(p)===side),hp=ds.find(HUM);let yes,who;
   if(hp!==undefined){yes=(await askP(hp,'دبل on صن?',[{k:'y',l:'دبل'},{k:'n',l:'No thanks',ps:1}],`<p>You're under 100 and they're over, so you can double this صن (×2). Doubled hands are winner-takes-all.</p>`,true)).k==='y';who=hp}
-  else{await wait(700);let bv=-9;for(const p of ds){const v=sunScore(G.H[p]);if(v>bv){bv=v;who=p}}yes=bv>=8}
+  else{await wait(700);let bv=-9;for(const p of ds){const v=sunScore(G.H[p])*8/Math.max(5,G.H[p].length);if(v>bv){bv=v;who=p}}yes=bv>=8}
   if(yes){G.mult=2;say(who,'دبل!');log(`${NM[who]}: دبل! (صن ×2)`);render()}}
 async function doubling(start=0){
   const st=[{l:'دبل',v:2,th:8},{l:'ثري',v:3,th:10},{l:'فور',v:4,th:11},{l:'قهوة',v:'g',th:13}].slice(start);
   let side=start%2?team(G.ct.buyer):1-team(G.ct.buyer);
   for(const s of st){const ds=[0,1,2,3].filter(p=>team(p)===side);let yes,who;const hp=ds.find(HUM);
     if(hp!==undefined){yes=(await askP(hp,`${s.l}?`,[{k:'y',l:s.l},{k:'n',l:'No thanks',ps:1}],`<p>${s.v==='g'?'قهوة: whoever wins this hand wins the whole game.':`Raise the stakes to ×${s.v}. Doubled hands are winner-takes-all.`}</p>`,true)).k==='y';who=hp}
-    else{await wait(700);let bv=-9;for(const p of ds){const v=hokScore(G.H[p],G.ct.trump);if(v>bv){bv=v;who=p}}yes=bv>=s.th}
+    else{await wait(700);let bv=-9;for(const p of ds){const h=p===G.ct.buyer&&G.up?G.H[p].concat([G.up]):G.H[p],v=hokScore(h,G.ct.trump)*8/Math.max(5,h.length);if(v>bv){bv=v;who=p}}yes=bv>=s.th}
     if(!yes)break;
     G.mult=s.v;say(who,s.l+'!');log(`${NM[who]}: ${s.l}!`);side=1-side;
   }
