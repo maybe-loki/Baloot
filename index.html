@@ -1033,6 +1033,22 @@ $('spd').addEventListener('click',()=>{speed=speed===1?.4:1;render()});
 newGame();
 }
 </script>
+<style id="ruglite">
+body.rug .tbl,body.rug .tbl{height:clamp(250px,calc(100dvh - 300px),540px)}
+body.rug .tbl::before{inset:0!important;border-radius:18px;box-shadow:0 10px 24px rgba(60,30,10,.35),0 0 0 6px var(--rugedge,#8a6a3c),0 0 0 8px rgba(0,0,0,.25)}
+body.rug .seat{gap:4px}
+body.rug .av{display:none}
+body.rug .nm{padding:2px 10px!important;font-size:13px;min-width:0;border-radius:999px;border:1px solid #000;gap:4px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+body.rug .backs{margin-bottom:0}
+body.rug .backs i{width:calc(var(--cw)*.42);height:calc(var(--cw)*.59);border-radius:3px;margin-inline-start:calc(var(--cw)*-.28);transform:none;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+body.rug .ctr{--cw:clamp(44px,10.5vw,74px)}
+body.rug .hand{padding:8px 4px 2px;margin-bottom:0;min-height:calc(var(--ch) + 12px)}
+body.rug .hand .cd{--cw:clamp(42px,min(10vw,9.5vh),74px);margin-inline-start:calc(var(--cw)*-.12);border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+body.rug .hand .cd:first-child{margin-inline-start:0}
+body.rug .bids{padding:8px 10px;border-top:0;border-radius:12px}
+body.rug .proof.q2{top:96px}body.rug .proof.q0{bottom:52px}
+body.rug .p0 .bub{left:auto;top:auto;bottom:100%;translate:-50% -6px 4px;left:50%}
+</style>
 <style id="compact">
 .wrap{padding:6px max(2vw,8px) 30px}
 .top{gap:8px;margin-bottom:4px;flex-wrap:nowrap}
@@ -1043,24 +1059,20 @@ h1{font-size:clamp(20px,3vw,26px)}
 #look{width:auto!important;padding:0 6px}
 .info{font-size:12px;margin:0 4px 2px}
 .tbl{height:clamp(260px,calc(100dvh - 300px),540px)}
-body.rug .tbl{height:clamp(300px,calc(100dvh - 285px),600px)}
 .hand{padding:8px 4px 2px;min-height:calc(var(--ch) + 12px)}
 body:not(.rug) .hand .cd{--cw:clamp(42px,min(10vw,9.5vh),74px)}
-body.rug .hand .cd{--cw:clamp(48px,min(11.5vw,11vh),100px)}
 .barrow{margin-top:2px}
 .ops button{min-height:38px}
 .ops.act button{font-size:17px}
 .ops.gt button{min-height:48px;font-size:17px}
-body.rug .bids{padding:28px 10px 10px;border-radius:16px 16px 12px 12px}
 body.rug .ops button,body.rug .ops.act button{min-height:40px;font-size:16px;border-radius:11px}
 body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 .ops.act{flex-wrap:nowrap}
 .tbl{height:clamp(250px,calc(100dvh - 320px),540px)}
-body.rug .tbl{height:clamp(290px,calc(100dvh - 318px),600px)}
 .info{white-space:nowrap;overflow:hidden;flex-wrap:nowrap}.info>*{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.top{flex-wrap:wrap}.tm small{font-size:10px}
  .ctl{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ctl .btn{flex:none;padding:0 8px;font-size:12px}
  .info{font-size:11px}
- .tbl{height:clamp(250px,calc(100dvh - 330px),540px)}body.rug .tbl{height:clamp(290px,calc(100dvh - 318px),600px)}}
+ .tbl,body.rug .tbl{height:clamp(250px,calc(100dvh - 330px),540px)}}
 </style>
 </body></html>
