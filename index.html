@@ -534,8 +534,12 @@ async function playHand(){
   log(`Hand over: ${TNm(0)} +${r.pts[0]}, ${TNm(1)} +${r.pts[1]}. ${r.note}`);
   {const bc=G.cheats.filter(x=>!x.human);if(bc.length&&!G.caught){const x=bc[0];log(`Psst… ${NM[x.p]} cheated with ${cs(x.c)} on trick ${x.t+1}: ${x.type==='d'?'he could have cut with حكم (ما دق بالحكم)':'he had the suit (قاطع)'}. That was a قيد!`)}}
 }
-function sumHtml(r){const row=(l,a,b)=>`<tr><td>${l}</td><td>${a}</td><td>${b}</td></tr>`,g=[0,1].map(i=>r.game===i?Math.max(152,G.score[i]+r.pts[i]):G.score[i]+r.pts[i]);
-  return `<p>${r.note}</p><table><tr><th></th><th>${TNm(0)}</th><th>${TNm(1)}</th></tr>${r.special?'':row('Tricks',G.tricks[0],G.tricks[1])+row('Abnat (card points)',r.ab[0],r.ab[1])+(r.cp?row('Converted',r.cp[0],r.cp[1]):'')+row('Projects',r.proj[0],r.proj[1])+row('Baloot',r.bal[0],r.bal[1])}<tr class="tot"><td>Hand score</td><td>+${r.pts[0]}</td><td>+${r.pts[1]}</td></tr><tr class="tot"><td>Game</td><td>${g[0]}</td><td>${g[1]}</td></tr></table>`}
+function sumHtml(r){const g=[0,1].map(i=>r.game===i?Math.max(152,G.score[i]+r.pts[i]):G.score[i]+r.pts[i]);
+  const pr=[[],[]];
+  if(!r.special){if(G.projTeam!==null)for(let p=0;p<4;p++)if(team(p)===G.projTeam&&G.pj[p].length)pr[G.projTeam].push(`${G.pj[p].map(x=>PN[x.v]).join(' + ')}<small>${NM[p]}</small>`);
+    for(const i of[0,1])if(r.bal[i])pr[i].push(`بلوت<small>${NM[G.bal]}</small>`)}
+  const col=i=>`<div class="rt"><span class="rl">${i?'لهم':'لنا'}</span><b class="rp">${r.pts[i]}</b><ul class="rj">${pr[i].map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  return `<p class="rn">${r.note}</p><div class="rs">${col(1)}${col(0)}</div><p class="rg">المجموع — لنا <b>${g[0]}</b> · لهم <b>${g[1]}</b></p>`}
 function applyR(r){for(const i of[0,1])G.score[i]+=r.pts[i];if(r.game!=null)G.score[r.game]=Math.max(G.score[r.game],152)}
 const DN=d=>Object.entries(PN).filter(([v])=>d[v]).map(([v,n])=>d[v]>1?`${n} ×${d[v]}`:n).join(' + ');
 function announceDecl(p){const acc=[],d=G.decl[p];for(const v of[20,50,100,400]){const have=G.myProj[p].filter(x=>x.v===v).sort((a,b)=>b.k-a.k);acc.push(...have.slice(0,d[v]||0))}
@@ -1131,5 +1135,16 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
  .proof.q1,body.rug .proof.q1{right:6px;left:auto;top:calc(50% + 34px);transform:none}
  .proof.q3,body.rug .proof.q3{left:6px;right:auto;top:calc(50% + 34px);transform:none}
 }
+</style>
+<style id="rescss">
+.pn .rn{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.pn .rs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.pn .rt{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 4px}
+.pn .rl{font:700 clamp(24px,6vw,34px)/1.1 'Reem Kufi',sans-serif;color:var(--ink)}
+.pn .rp{font:300 clamp(46px,12vw,72px)/1.05 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pn .rj{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:4px;min-height:1px}
+.pn .rj li{font:600 17px 'Reem Kufi',sans-serif;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.5);border-radius:10px;padding:3px 12px;display:flex;flex-direction:column;line-height:1.25}
+.pn .rj small{font:400 11px Inter,sans-serif;color:var(--mut)}
+.pn .rg{font-size:13px;color:var(--mut);text-align:center;margin:4px 0 10px}
 </style>
 </body></html>
