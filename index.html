@@ -289,7 +289,7 @@ const pv=c=>c.s===T()?TP[c.r]:SP[c.r];
 const ov=c=>c.s===T()?TO[c.r]:SO[c.r];
 const cs=c=>c.r+SY[c.s];
 let AC=null,muted=false;try{muted=localStorage.getItem('balootMute')==='1'}catch(e){}
-const RAW={},BUF={};for(const k of['draw','slam','shuffle'])fetch(k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){RAW[k]=b;if(AC)dec(k)}}).catch(()=>{});
+const RAW={},BUF={};for(const k of['draw','slam','deal','proj'])fetch(k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){RAW[k]=b;if(AC)dec(k)}}).catch(()=>{});
 function dec(k){if(!RAW[k]||BUF[k])return;const b=RAW[k];RAW[k]=null;AC.decodeAudioData(b).then(x=>BUF[k]=x).catch(()=>{})}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}for(const k in RAW)dec(k)}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function loopClip(k,g=1){if(muted)return null;const a=ac();if(!a||!BUF[k])return null;
@@ -318,7 +318,8 @@ const SFX={
     [96,100,103].forEach((m,i)=>mb(a,N(m),.5+i*.09,.7,.035));nz(a,1.4,2500,.4,.05,.46)},
   play:a=>{if(!clip(a,'draw',.55,.97+Math.random()*.06)){nz(a,.09,2600,.7,.55);nz(a,.04,900,1.2,.5,.06)}},
   slam:a=>{if(!clip(a,'slam',.85)){nz(a,.45,160,.8,1.6,0,'lowpass');tn(a,140,38,.4,1);nz(a,.09,2200,.6,.9)}},
-  flick:a=>{if(!clip(a,'draw',.5,1+Math.random()*.08))nz(a,.06,3800,1.3,.45)},
+  flick:a=>{if(!clip(a,'proj',.8,.97+Math.random()*.06))nz(a,.06,3800,1.3,.45)},
+  deal:a=>{clip(a,'deal',.7,.95+Math.random()*.1)},
   shuffle:a=>{clip(a,'shuffle',1)},
   chime:a=>{tn(a,880,880,.35,.12,0,'triangle');tn(a,1175,1175,.35,.1,.09,'triangle');tn(a,1568,1568,.5,.09,.18,'triangle')}};
 const VOX={"bas": [[0.25, 0.25], [0.75, 0.22], [1.22, 0.21], [1.68, 0.42]], "sun": [[2.35, 0.28]], "ashkal": [[2.88, 0.49], [3.62, 0.54]], "hokum": [[4.41, 0.33]], "hokum2": [[4.99, 0.57]], "sira": [[5.81, 0.53], [6.59, 0.51]], "khamsin": [[7.35, 0.6]], "miya": [[8.2, 0.37]], "arba": [[8.82, 0.98]], "wala": [[10.05, 0.54]], "awal": [[10.84, 0.3]], "thani": [[11.39, 0.69]]},VRATE=[1,.93,1.07,.97];
@@ -381,10 +382,10 @@ function fly(html,from,to,o={}){if(RM)return Promise.resolve();
   const a=el.animate(kf,{duration:(o.dur||380)*speed,delay:(o.delay||0)*speed,easing:o.slam?'linear':(o.ease||'cubic-bezier(.25,.75,.35,1)'),fill:'both'});
   return a.finished.then(()=>el.remove(),()=>el.remove())}
 const ck=c=>c.r+c.s;
-async function toHand(cards,from,faceUp){
+async function toHand(cards,from,faceUp,snd){
   G.hide=new Set(cards.map(ck));G.H[0].push(...cards);sortAll();render();
   await Promise.all(cards.map((c,i)=>{const el=q(`#hand [data-k="${ck(c)}"]`);
-    return fly(faceUp?cardH(c):BACK,from,rc(el),{delay:i*110,r0:-8,dur:440}).then(()=>reveal(el,c,faceUp))}));
+    return fly(faceUp?cardH(c):BACK,from,rc(el),{delay:i*110,r0:-8,dur:440}).then(()=>{if(snd)sfx('deal');return reveal(el,c,faceUp)})}));
   await wait(10);G.hide=null;render()}
 async function reveal(el,c,faceUp){if(G.hide)G.hide.delete(ck(c));
   if(!el||!el.isConnected||RM||faceUp){if(el)el.style.visibility='';return}
@@ -393,17 +394,17 @@ async function reveal(el,c,faceUp){if(G.hide)G.hide.delete(ck(c));
   await b.animate([{transform:'perspective(600px) rotateY(0)'},{transform:'perspective(600px) rotateY(90deg)'}],{duration:130*speed,easing:'ease-in',fill:'both'}).finished.catch(()=>{});b.remove();
   el.style.visibility='';
   await el.animate([{transform:'perspective(600px) rotateY(-90deg)'},{transform:'perspective(600px) rotateY(0)'}],{duration:160*speed,easing:'ease-out'}).finished.catch(()=>{})}
-async function packet(p,cards,fromEl,html){if(p===0)return toHand(cards,rc(fromEl),false);const from=rc(fromEl),to=seatPt(p);
-  await Promise.all(cards.map((c,k)=>fly(html?html(c):BACK,from,to,{delay:k*90,r0:-6,r1:Math.random()*24-12,s1:p===0?1:.6})));
+async function packet(p,cards,fromEl,html){if(p===0)return toHand(cards,rc(fromEl),false,true);const from=rc(fromEl),to=seatPt(p);
+  await Promise.all(cards.map((c,k)=>fly(html?html(c):BACK,from,to,{delay:k*90,r0:-6,r1:Math.random()*24-12,s1:p===0?1:.6}).then(()=>sfx('deal'))));
   await wait(20);G.H[p].push(...cards);sortAll();render()}
-async function dealAnim(full){const sh=loopClip('shuffle');try{
+async function dealAnim(full){const sh=null;try{
   G.showDeck=true;render();await wait(250);
   for(const n of[3,2])for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;await packet(p,full[p].splice(0,n),q('#tblIn .dk'))}
   const from=rc(q('#tblIn .dk'));await fly(BACK,from,rc(q('#tblIn .ctr')),{dur:320});await wait(10);
   G.up=G.upNext;render();
   const u=q('#tblIn .upc');if(u&&!RM)await u.animate([{transform:'translate(-50%,-50%) rotateY(90deg) scale(1.15)'},{transform:'translate(-50%,-50%) rotateY(0) scale(1)'}],{duration:300*speed,easing:'ease-out'}).finished;
 }finally{if(sh)sh.stop()}}
-async function dealRest(b){const sh=loopClip('shuffle');try{
+async function dealRest(b){const sh=null;try{
   for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;
     if(p===b){const up=G.up,from=rc(q('#tblIn .upc'));G.up=null;render();
       if(p===0)await toHand([up],from,true);
