@@ -303,7 +303,18 @@ function nz(a,dur,f,q,g,t=0,type='bandpass'){const n=Math.floor(a.sampleRate*dur
 function tn(a,f0,f1,dur,g,t=0,type='sine'){const o=a.createOscillator(),gn=a.createGain(),T0=a.currentTime+t;o.type=type;
   o.frequency.setValueAtTime(f0,T0);o.frequency.exponentialRampToValueAtTime(f1,T0+dur);gn.gain.setValueAtTime(g,T0);gn.gain.exponentialRampToValueAtTime(.001,T0+dur);
   o.connect(gn).connect(a.destination);o.start(T0);o.stop(T0+dur+.05)}
+function nt(a,f,t,dur,g,type='triangle',f1=0){const o=a.createOscillator(),gn=a.createGain(),lp=a.createBiquadFilter(),T0=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,T0);if(f1)o.frequency.linearRampToValueAtTime(f1,T0+dur);
+  lp.type='lowpass';lp.frequency.value=type==='triangle'||type==='sine'?8000:2200;gn.gain.setValueAtTime(0,T0);gn.gain.linearRampToValueAtTime(g,T0+.015);gn.gain.setValueAtTime(g,T0+dur*.55);gn.gain.exponentialRampToValueAtTime(.001,T0+dur);
+  o.connect(lp).connect(gn).connect(a.destination);o.start(T0);o.stop(T0+dur+.05)}
+const N=m=>440*Math.pow(2,(m-69)/12);
 const SFX={
+  win:a=>{[[72,0],[76,.11],[79,.22]].forEach(([m,t])=>{nt(a,N(m),t,.22,.16);nt(a,N(m+12),t,.18,.05,'sine')});
+    [72,76,79,84].forEach(m=>{nt(a,N(m),.36,.75,.1);nt(a,N(m),.36,.75,.035,'square')});nz(a,.5,7000,.8,.08,.36,'highpass')},
+  lose:a=>{[[67,0,.3],[66,.32,.3],[65,.64,.3]].forEach(([m,t,d])=>nt(a,N(m-12),t,d,.32,'sawtooth'));
+    nt(a,N(52),.96,.95,.34,'sawtooth',N(49));for(let i=0;i<6;i++)nt(a,N(52)-i*3,.98+i*.14,.12,.07,'sine')},
+  kaboot:a=>{const seq=[60,64,67,72,76,79,84];seq.forEach((m,i)=>{nt(a,N(m),i*.075,.2,.15);nt(a,N(m),i*.075,.18,.04,'square')});
+    const t=seq.length*.075+.05;[[72,76,79,84],[74,77,81,86],[76,79,84,88]].forEach((ch,j)=>ch.forEach(m=>{nt(a,N(m),t+j*.16,j<2?.16:1.1,.09);nt(a,N(m),t+j*.16,j<2?.14:1,.03,'square')}));
+    for(let i=0;i<10;i++)nt(a,N(96+(i%2)*4),t+.4+i*.06,.09,.04,'sine');nz(a,.9,6500,.7,.12,t+.32,'highpass');nz(a,.25,180,1,.5,t+.32,'lowpass')},
   play:a=>{if(!clip(a,'draw',.55,.97+Math.random()*.06)){nz(a,.09,2600,.7,.55);nz(a,.04,900,1.2,.5,.06)}},
   slam:a=>{if(!clip(a,'slam',.85)){nz(a,.45,160,.8,1.6,0,'lowpass');tn(a,140,38,.4,1);nz(a,.09,2200,.6,.9)}},
   flick:a=>{if(!clip(a,'draw',.5,1+Math.random()*.08))nz(a,.06,3800,1.3,.45)},
@@ -514,6 +525,7 @@ async function playHand(){
   const title=r.special?'Hand ended early':`${CN(G.ct)} — ${NM[G.ct.buyer]}`;
   while(true){
     const o=[{k:'n',l:'Next hand'}];if(!r.special)o.push({k:'g',l:'قيد Gaid',ps:1});
+    if(r.snd&&r.sndDone!==r)endSound(r.snd),r.sndDone=r;
     const a=await ask(r.special?'Hand ended early':title,o,sumHtml(r));
     if(a.k==='g'){const g=await gaidMenu();if(g)r=gaidCalc(g,0);continue}
     break}
@@ -555,6 +567,7 @@ function gaidCalc(g,by=0){const cb=team(by),sun=G.ct.type==='sun',t=T(),ev=g.evi
   const val=kp?44:sun?26:16,r={special:true,pts:[0,0],note:''};
   // doubled حكم: a correct قيد is multiplied (دبل ×2, ثري ×3, فور ×4; قهوة wins the game); a wrong one stays a flat 16
   const dm=!sun&&G.mult!==1?G.mult:1,pay=dm==='g'?val:val*dm;
+  r.snd=ok?'win':'lose';
   if(ok){r.pts[cb]=pay;if(dm==='g')r.game=cb;G.caught=true;r.note=`${NM[by]}: قيد (${kind}) — correct! ${g.type==='r'?`${NM[g.p]} led ${cs(g.cheat)} (حكم) in a doubled hand`:`${NM[g.p]} played ${cs(g.cheat)} on trick ${g.t+1} while holding ${cs(ev)}`}. ${TNm(cb)} take ${dm==='g'?'the whole game (قهوة)':pay}${dm!==1&&dm!=='g'?` (16 ×${dm})`:''}${kp?' (he blocked a Kaboot)':''}.`}
   else{r.pts[1-cb]=val;r.note=`${NM[by]}: wrong قيد (${kind}) — ${why}. ${TNm(1-cb)} take ${val}.`}
   log(r.note);return r}
@@ -778,9 +791,9 @@ function scoreHand(){
   const r={ab:ab.slice(),proj:G.projPts.slice(),bal:[0,0],pts:[0,0],note:''};
   if(G.bal!==null)r.bal[team(G.bal)]=2;
   const k=G.tricks[0]===8?0:G.tricks[1]===8?1:-1;let game=null;
-  if(k>=0){r.pts[k]=(sun?44:25)*(m==='g'?1:m)+r.proj[k];r.note=`Kaboot! ${TNm(k)} took every trick.`;if(m==='g')game=k}
+  if(k>=0){r.snd='kaboot';r.pts[k]=(sun?44:25)*(m==='g'?1:m)+r.proj[k];r.note=`Kaboot! ${TNm(k)} took every trick.`;if(m==='g')game=k}
   else{const cp=[0,0];cp[b]=Math.round(ab[b]/(sun?5:10));cp[d]=tot-cp[b];r.cp=cp;
-    const raw=[cp[0]+r.proj[0],cp[1]+r.proj[1]],ok=raw[b]>raw[d],w=ok?b:d;
+    const raw=[cp[0]+r.proj[0],cp[1]+r.proj[1]],ok=raw[b]>raw[d],w=ok?b:d;r.snd=ok?'win':'lose';
     if(m==='g'){game=w;r.note=`قهوة! ${TNm(w)} win the whole game.`}
     else if(m>1||!ok){r.pts[w]=(tot+r.proj[0]+r.proj[1])*m;r.note=ok?`Doubled ×${m} — the buyers take everything.`:`Khasara! ${TNm(b)} fell short, so it all goes to the defenders${m>1?` (×${m})`:''}.`}
     else{r.pts=raw;r.note='Contract made — both teams keep their points.'}}
@@ -788,7 +801,10 @@ function scoreHand(){
   r.game=game;return r}
 
 const cardH=(c,cls='')=>`<div class="cd ${c.s==='H'||c.s==='D'?'r':''} ${G.ct&&c.s===T()?'trump':''} ${cls}" title="${cs(c)}">${FACE[c.r+c.s]}</div>`;
-function render(){if(!G)return;
+let lastEsnd=0;
+function endSound(k){G.esnd={k,id:Date.now()+Math.random()};playEsnd()}
+function playEsnd(){if(G.esnd&&G.esnd.id!==lastEsnd){lastEsnd=G.esnd.id;sfx(G.esnd.k)}}
+function render(){if(!G)return;playEsnd();
   for(const i of[0,1]){$('s'+i).textContent=G.score[i];$('l'+i).textContent=(i?'لهم — ':'لنا — ')+NM[i]+' و'+NM[i+2];$('b'+i).style.width=Math.min(100,G.score[i]/152*100)+'%'}
   const ct=G.ct;
   $('ctr').innerHTML=ct?`Contract: <b>${CN(ct)}</b> · ${NM[ct.buyer]}${G.mult!==1?` · <b>${G.mult==='g'?'قهوة':'×'+G.mult}</b>`:''}`:G.phase==='bid'?'Bidding…':'Contract: —';
@@ -944,7 +960,7 @@ function castSoon(){if(NET.mode!=='host'||!NET.started||castT)return;castT=setTi
 function snap(s){const now=performance.now(),R=NET.req&&NET.req.p===s?NET.req:null,P=G.panel,ba={};
   for(const k in G.bub||{})if(G.bub[k])ba[k]=Math.round(now-((G.bubT||{})[k]||now));
   return{seat:s,names:NM.slice(),H:G.H[s]||[],n:G.H.map(h=>h.length),up:G.up||null,showDeck:!!G.showDeck,trick:G.trick||[],bub:G.bub||{},bubA:ba,
-    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,proofs:G.proofs||[],
+    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,proofs:G.proofs||[],esnd:G.esnd||null,
     hist:G.hist||[],tn:G.tn||0,log:(G.log||[]).slice(0,14),gdw:G.gd?{by:0,step:G.gd.step,type:G.gd.type||'',t:G.gd.t,i:G.gd.i}:(G.gdw||null),declOpen:!!(G.declOpen&&G.declOpen[s]),info:P&&!P.bar?{title:P.title,html:P.html}:null,
     req:R?(R.kind==='card'?{id:R.id,kind:'card'}:{id:R.id,kind:'ask',title:R.title,opts:R.ropts,html:R.html,bar:R.bar}):null}}
 function hostStart(){NET.started=true;NET.mode='host';
@@ -981,7 +997,7 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   for(let v=0;v<4;v++)NM[v]=cleanName(S.names[A(v)])||BOTNM[v];
   const bub={},bubT={},now=performance.now();for(const k in S.bub)if(S.bub[k]){bub[R(+k)]=S.bub[k];bubT[R(+k)]=now-((S.bubA||{})[k]||0)}
   Object.assign(G,{score:tv(S.score),tricks:tv(S.tricks),abnat:tv(S.abnat),dealer:R(S.dealer),turn:S.turn>=0?R(S.turn):-1,win:S.win!=null?R(S.win):null,
-    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
+    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,esnd:S.esnd||null,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
     H:[0,1,2,3].map(v=>v===0?S.H:Array(S.n[A(v)]).fill(0)),trick:S.trick.map(x=>({...x,p:R(x.p)})),bub,bubT,
     hist:S.hist.map(h=>({t:h.t,w:R(h.w),cards:h.cards.map(x=>({...x,p:R(x.p)}))})),tn:S.tn,log:S.log,info:S.info,declOpen:[S.declOpen],
     gdw:S.gdw&&S.gdw.by!==s?{...S.gdw,by:R(S.gdw.by)}:null});
