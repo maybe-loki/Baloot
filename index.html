@@ -487,7 +487,7 @@ async function playHand(){
   await wait(300);G.bub={};await dealRest(b);render();
   if(ct.type==='hokum')for(let p=0;p<4;p++)if(G.H[p].some(c=>c.s===ct.trump&&c.r==='K')&&G.H[p].some(c=>c.s===ct.trump&&c.r==='Q'))G.bal=p;
   G.pj=[0,1,2,3].map(p=>HUM(p)?[]:findProj(G.H[p]));G.myProj=[0,1,2,3].map(p=>findProj(G.H[p]));
-  HORD=null;SEL=null;Object.assign(G,{said:['','','',''],proofs:[],show:null,fire:false,decl:[0,1,2,3].map(()=>({20:0,50:0,100:0,400:0})),pmenu:false,declOpen:[true,true,true,true],projDone:false,hist:[],cheats:[],caught:false,phase:'play',bub:{},tn:0});
+  HORD=null;SEL=null;PRE=null;Object.assign(G,{said:['','','',''],proofs:[],show:null,fire:false,decl:[0,1,2,3].map(()=>({20:0,50:0,100:0,400:0})),pmenu:false,declOpen:[true,true,true,true],projDone:false,hist:[],cheats:[],caught:false,phase:'play',bub:{},tn:0});
   let lead=(G.dealer+1)%4,end=null;
   hand:for(let t=0;t<8;t++){
     G.trick=[];G.tn=t;
@@ -775,7 +775,7 @@ function botCard(p){
     if(tr.reduce((s,x)=>s+pv(x.c),0)>=10)return low(wins)}
   return low(L)}
 
-function humanCard(){return new Promise((res,rej)=>{pend={rej};G.wait=res;render()})}
+function humanCard(){return new Promise((res,rej)=>{pend={rej};G.wait=res;render();tryPre()})}
 // people can break the rules on purpose; opponent bots catch it half the time
 function noteCheat(p,c){const L=legal(p);if(L.some(x=>same(x,c)))return;const tr=G.trick,h=G.H[p];
   const type=!tr.length?'r':h.some(x=>x.s===tr[0].c.s)?'q':'d';
@@ -850,7 +850,7 @@ function render(){if(!G)return;playEsnd();
   if(!DRAG){if(SEL&&!(G.wait&&G.H[0].some(c=>ck(c)===SEL)))SEL=null;
   let items=G.H[0].map((c,i)=>({c,i,k:ck(c)})).reverse();
   if(HORD){const ix=k=>{const j=HORD.indexOf(k);return j<0?1e9:j};items=items.map((x,n)=>({...x,n})).sort((a,b)=>ix(a.k)-ix(b.k)||a.n-b.n)}
-  hd.innerHTML=items.map(({c,i,k})=>{const lg=L.some(x=>same(x,c)),ok=anyOk;return cardH(c,(ok?'ok':'')+(lg?' lg':'')+(k===SEL?' sel':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="'+(k===SEL?'Play ':'Choose ')+cs(c)+'"':''} class="cd`)}).join('');}
+  hd.innerHTML=items.map(({c,i,k})=>{const lg=L.some(x=>same(x,c)),ok=anyOk;return cardH(c,(ok?'ok':'')+(lg?' lg':'')+(k===SEL?' sel':'')+(k===PRE?' pre':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="'+(k===SEL?'Play ':'Choose ')+cs(c)+'"':''} class="cd`)}).join('');}
   sizeHand();
   if(!RM&&!DRAG)for(const e of hd.children){const o=old[e.dataset.k];if(o==null)continue;const r=e.getBoundingClientRect(),dx=o[0]-r.left,dy=o[1]-r.top;if(Math.abs(dx)>1||Math.abs(dy)>1)e.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:300*speed,easing:'cubic-bezier(.22,1.2,.36,1)'})}
   $('hint').textContent=G.wait&&G.declOpen&&G.declOpen[0]&&G.tn===0?'Your turn — declare projects with مشاريع before you play.':G.wait?(G.trick.length?'Your turn — raised cards follow the rules. You can play any card, but you might get caught.':'Your lead — play any card.'):G.panel?'':G.phase==='bid'&&G.turn>0?`${NM[G.turn]} is thinking…`:'';
@@ -870,8 +870,15 @@ function act(a){
   if((a==='siwa'||a==='gaid')&&G.wait){const f=G.wait;G.wait=null;G.pmenu=false;pend=null;f({act:a})}}
 // first tap raises a card, a second tap on it plays it; cards can be dragged to reorder the hand
 let SEL=null,HORD=null,DRAG=null,noClick=false;const PLAYUP=70;
-async function pick(e){if(noClick){noClick=false;return}const el=e.target.closest('.cd.ok');if(!el||!G.wait)return;const k=el.dataset.k;
-  playFromHand(el)}
+async function pick(e){if(noClick){noClick=false;return}const el=e.target.closest('#hand .cd');if(!el)return;
+  if(G.wait){if(el.classList.contains('ok'))playFromHand(el);return}
+  setPre(el.dataset.k)}
+// pre-move: choose a card before your turn; it plays itself when your turn comes (if it's still a legal play)
+let PRE=null;
+function setPre(k){if(G.phase!=='play'||G.gd||!G.H[0].length)return;PRE=PRE===k?null:k;render()}
+function tryPre(){if(!PRE||!G.wait)return;const k=PRE,c=G.H[0].find(x=>ck(x)===k);PRE=null;
+  if(!c||!legal(0).some(x=>same(x,c))){render();return}
+  const w=G.wait;setTimeout(()=>{if(G.wait!==w)return;const el=q(`#hand [data-k="${k}"]`);if(el)playFromHand(el)},220)}
 async function playFromHand(el,fromDrag){if(!G.wait||!el.classList.contains('ok'))return false;const f=G.wait,c=G.H[0][+el.dataset.i];G.wait=null;pend=null;SEL=null;
   if(!RM&&!fromDrag){el.style.transition='none';await el.animate([{transform:getComputedStyle(el).transform==='none'?'translateY(0)':getComputedStyle(el).transform},{transform:'translateY(-24px)',offset:.45},{transform:'translateY(-52px) scale(1.05)'}],{duration:300*speed,easing:'cubic-bezier(.25,.8,.3,1)',fill:'forwards'}).finished.catch(()=>{})}
   G.pickFrom=rc(el);f(c);return true}
@@ -882,12 +889,13 @@ $('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('.cd');if
   const mv=ev=>{if(ev.pointerId!==st.id)return;const dx=ev.clientX-st.x0;
     if(!st.on){if(Math.abs(dx)<8&&Math.abs(ev.clientY-st.y0)<8)return;st.on=true;DRAG=st;el.classList.add('drag');try{el.setPointerCapture(st.id)}catch(_){}}
     const vx=ev.clientX-(st.lx??ev.clientX);st.lx=ev.clientX;st.rot=(st.rot||0)*.8+Math.max(-9,Math.min(9,vx*.6))*.2;
-    const dy=Math.min(0,ev.clientY-st.y0);st.dy=dy;const up=dy<-PLAYUP&&G.wait&&el.classList.contains('ok');el.classList.toggle('toplay',!!up);
+    const dy=Math.min(0,ev.clientY-st.y0);st.dy=dy;const up=dy<-PLAYUP&&(G.wait?el.classList.contains('ok'):G.phase==='play');el.classList.toggle('toplay',!!up);
     el.style.transform=`translate(${dx}px,${dy-16}px) rotate(${st.rot.toFixed(2)}deg) scale(${up?1.12:1.06})`;const x=st.cx[from]+dx;let to=0;for(let j=0;j<cards.length;j++)if(j!==from&&x>st.cx[j])to=j>from?j:j+1;
     to=Math.max(0,Math.min(cards.length-1,to>from?to:to));st.to=to;
     cards.forEach((c,j)=>{if(c===el)return;c.style.transform=from<to&&j>from&&j<=to?`translateX(${-step}px)`:to<from&&j>=to&&j<from?`translateX(${step}px)`:''})};
   const up=ev=>{if(ev.pointerId!==st.id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
     if(!st.on)return;noClick=true;setTimeout(()=>noClick=false,50);
+    if(st.dy<-PLAYUP&&!G.wait){cards.forEach(c=>c.style.transform='');DRAG=null;PRE=null;setPre(el.dataset.k);return}
     if(st.dy<-PLAYUP&&G.wait&&el.classList.contains('ok')){cards.forEach(c=>{if(c!==el)c.style.transform=''});DRAG=null;playFromHand(el,true);return}
     const keys=cards.map(c=>c.dataset.k);keys.splice(st.to,0,keys.splice(from,1)[0]);HORD=keys;DRAG=null;render()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
@@ -1050,7 +1058,7 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   if(rq&&rq.kind==='ask'&&G.answered!==rq.id){if(!G.panel||G.panel.id!==rq.id)G.panel={id:rq.id,title:rq.title,html:rq.html,bar:rq.bar,
       opts:rq.opts.map((o,i)=>({l:o.l,ps:o.ps,i,k:o.ps?'pass':'x'})),res:o=>{G.answered=rq.id;netSend({t:'ans',id:rq.id,i:o.i})}}}
   else if(G.panel&&G.panel.id)G.panel=null;
-  if(rq&&rq.kind==='card'){if(G.cardDone!==rq.id&&!G.gd)G.wait=clientWait(rq.id)}else G.wait=null;
+  if(rq&&rq.kind==='card'){if(G.cardDone!==rq.id&&!G.gd){const had=!!G.wait;G.wait=clientWait(rq.id);if(!had)setTimeout(tryPre,0)}}else G.wait=null;
   render();renderLog();
   if(RM)return;
   // a new card hit the table
@@ -1216,6 +1224,7 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 #hand .cd.ok:hover,#hand .cd.ok:focus-visible{transform:translateY(-8px)}
 #hand .cd.sel,#hand .cd.sel:hover{transform:translateY(-22px);box-shadow:0 10px 18px rgba(0,0,0,.4);outline:2px solid var(--gold);outline-offset:-2px}
 #hand .cd{transition:transform .26s cubic-bezier(.22,1.25,.36,1),box-shadow .26s ease}
+#hand .cd.pre{transform:translateY(-16px);outline:3px dashed var(--gold);outline-offset:2px;box-shadow:0 10px 18px rgba(0,0,0,.35)}
 #hand .cd.toplay{box-shadow:0 0 0 3px var(--gold),0 20px 34px rgba(0,0,0,.5)!important}
 #hand .cd.drag{transition:transform .07s linear,box-shadow .2s ease;z-index:9;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.45)}
 </style>
