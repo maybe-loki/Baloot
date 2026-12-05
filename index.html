@@ -289,7 +289,7 @@ const pv=c=>c.s===T()?TP[c.r]:SP[c.r];
 const ov=c=>c.s===T()?TO[c.r]:SO[c.r];
 const cs=c=>c.r+SY[c.s];
 let AC=null,muted=false;try{muted=localStorage.getItem('balootMute')==='1'}catch(e){}
-const RAW={},BUF={};for(const k of['draw','slam','shuffle','proj'])fetch(k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){RAW[k]=b;if(AC)dec(k)}}).catch(()=>{});
+const RAW={},BUF={};for(const k of['draw','slam','shuffle'])fetch(k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){RAW[k]=b;if(AC)dec(k)}}).catch(()=>{});
 function dec(k){if(!RAW[k]||BUF[k])return;const b=RAW[k];RAW[k]=null;AC.decodeAudioData(b).then(x=>BUF[k]=x).catch(()=>{})}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}for(const k in RAW)dec(k)}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function loopClip(k,g=1){if(muted)return null;const a=ac();if(!a||!BUF[k])return null;
@@ -318,7 +318,7 @@ const SFX={
     [96,100,103].forEach((m,i)=>mb(a,N(m),.5+i*.09,.7,.035));nz(a,1.4,2500,.4,.05,.46)},
   play:a=>{if(!clip(a,'draw',.55,.97+Math.random()*.06)){nz(a,.09,2600,.7,.55);nz(a,.04,900,1.2,.5,.06)}},
   slam:a=>{if(!clip(a,'slam',.85)){nz(a,.45,160,.8,1.6,0,'lowpass');tn(a,140,38,.4,1);nz(a,.09,2200,.6,.9)}},
-  flick:a=>{if(!clip(a,'proj',.8,.97+Math.random()*.06))nz(a,.06,3800,1.3,.45)},
+  flick:a=>{if(!clip(a,'draw',.5,1+Math.random()*.08))nz(a,.06,3800,1.3,.45)},
   shuffle:a=>{clip(a,'shuffle',1)},
   chime:a=>{tn(a,880,880,.35,.12,0,'triangle');tn(a,1175,1175,.35,.1,.09,'triangle');tn(a,1568,1568,.5,.09,.18,'triangle')}};
 const VOX={"bas": [[0.25, 0.25], [0.75, 0.22], [1.22, 0.21], [1.68, 0.42]], "sun": [[2.35, 0.28]], "ashkal": [[2.88, 0.49], [3.62, 0.54]], "hokum": [[4.41, 0.33]], "hokum2": [[4.99, 0.57]], "sira": [[5.81, 0.53], [6.59, 0.51]], "khamsin": [[7.35, 0.6]], "miya": [[8.2, 0.37]], "arba": [[8.82, 0.98]], "wala": [[10.05, 0.54]], "awal": [[10.84, 0.3]], "thani": [[11.39, 0.69]]},VRATE=[1,.93,1.07,.97];
