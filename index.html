@@ -645,7 +645,7 @@ async function bidding(){
     say(p,'حكم ثاني');log(`${NM[p]}: حكم ثاني`);
     // everyone else answers: بس, صن — or دبل for the opponents
     for(let j=1;j<4;j++){const r=(p+j)%4,opp=team(r)!==team(p);G.turn=r;render();
-      const o=[{k:'pass',l:PASS(r,2)},{k:'sun',l:'صن'}];if(opp)o.push({k:'dbl',l:'دبل'});
+      const o=[{k:'pass',l:'بس'},{k:'sun',l:'صن'}];if(opp)o.push({k:'dbl',l:'دبل'});
       const x=HUM(r)?await askP(r,`${NM[p]} said حكم ثاني`,o,`<p>${team(p)===team(r)?'Your partner':'An opponent'} wants حكم in a suit they'll name if everyone passes.</p>`,true):await botAnswer(r,p,opp);
       say(r,x.l);
       if(x.k==='sun')return{type:'sun',buyer:await qablak(r,2)};
@@ -672,7 +672,7 @@ async function qablak(h,round){
 async function botAnswer(r,p,opp){await wait(700);const h=G.H[r],ss=sunScore(h);
   if(ss>=(opp?6.4:7))return{k:'sun',l:'صن'};
   if(opp&&Math.max(...SU.filter(s=>s!==G.up.s).map(s=>hokScore(h,s)))>=6.5&&Math.random()<.5)return{k:'dbl',l:'دبل'};
-  return{k:'pass',l:PASS(r,2)}}
+  return{k:'pass',l:'بس'}}
 async function botBid(p,round,o,hok,i){
   await wait(750);const h=G.H[p],get=k=>o.find(x=>x.k===k),pass=o&&get('pass');
   if(o&&get('kasho'))return get('kasho');
