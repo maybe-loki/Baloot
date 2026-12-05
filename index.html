@@ -42,7 +42,7 @@ h1 span{font-size:.75em;margin-inline-start:8px;opacity:.8}
     <div class="tm"><small id="l0">لنا — أنت وخالد</small><b id="s0">0</b><div class="bar"><i id="b0" style="width:0"></i></div></div>
     <div class="tm th"><small id="l1">لهم — فهد وسعد</small><b id="s1">0</b><div class="bar"><i id="b1" style="width:0"></i></div></div>
   </div>
-  <div class="ctl"><select class="btn" id="look" aria-label="Table look"></select><button class="btn" id="snd" aria-pressed="true">Sound: on</button><button class="btn" id="spd">Speed: normal</button><button class="btn" id="onl">Online</button><button class="btn" id="ng">New game</button></div>
+  <div class="ctl"><select class="btn" id="look" aria-label="Table look"></select><button class="btn" id="snd" aria-pressed="true">Sound: on</button><button class="btn" id="spd">Speed: normal</button><button class="btn" id="onl">Online</button><button class="btn" id="ng">New game</button><button class="btn infob" id="infoB" aria-label="House rules" title="House rules">i</button></div>
 </div>
 <div class="info"><span id="ctr">Contract: —</span><span id="live"></span></div>
 
@@ -194,11 +194,39 @@ body.rug .proof.q2{top:calc(20% + 46px)}body.rug .proof.q0{bottom:calc(20% + 46p
 #chatF button{min-height:42px;border:0;border-radius:10px;background:var(--mar);color:#fff;font-weight:700;padding:0 14px;cursor:pointer}
 body.rug .chatbtn{background:linear-gradient(#3b3939,#121111);border:2px solid #000;box-shadow:0 4px 10px rgba(0,0,0,.4)}
 </style>
-<div class="barrow"><div class="bids" id="bids"></div>
-<div class="chatw"><button class="chatbtn" id="chatBtn" aria-label="Chat" aria-expanded="false">💬</button>
-<div class="chatp" id="chatP" hidden><div class="chatl" id="chatL"></div>
-<div class="qc"><button data-q="What a save!">What a save!</button></div>
-<form id="chatF"><input id="chatI" maxlength="80" placeholder="Type a message…" autocomplete="off"><button type="submit">Send</button></form></div></div></div>
+<div class="barrow"><div class="bids" id="bids"></div></div>
+<button class="talktab" id="talkTab" aria-expanded="false" aria-controls="talk">💬 Table talk</button>
+<aside class="talk" id="talk" aria-label="Table talk">
+  <div class="talkh"><h3>Table talk</h3><button class="talkx" id="talkX" aria-label="Close">✕</button></div>
+  <ul id="log"></ul><div class="st" id="stats"></div>
+  <div class="talkc"><div class="chatl" id="chatL"></div>
+  <div class="qc"><button data-q="What a save!">What a save!</button></div>
+  <form id="chatF"><input id="chatI" maxlength="80" placeholder="Type a message…" autocomplete="off"><button type="submit">Send</button></form></div>
+</aside>
+<dialog id="rulesD" class="rulesd" aria-labelledby="rulesH"><div class="rdh"><h3 id="rulesH">House rules</h3><button class="talkx" id="rulesX" aria-label="Close">✕</button></div>
+    <ul>
+      <li>You sit at the bottom; <b>خالد</b> (top) is your partner. Play goes counterclockwise. First to <b>152</b> wins.</li>
+      <li><b>Sun (صن)</b>: no trump, A 10 K Q J 9 8 7, points ×2. <b>Hokum (حكم)</b>: trump ranks J 9 A 10 K Q 8 7.</li>
+      <li>Round 1: Hokum in the face-up suit, Sun, or <b>Ashkal</b> (3rd and 4th bidders only; your partner takes the card as Sun). A Sun call beats Hokum. Round 2: Hokum in another suit, or Sun.</li>
+      <li>You can play any card — raised cards are the ones that follow the rules. Break them and an opponent bot catches you half the time.</li>
+      <li>In a doubled حكم (دبل, ثري, فور, قهوة) nobody may lead with حكم unless that's all they have. Caught in the same trick with <b>قيد → ربع في الدبل</b>.</li>
+      <li>If one team is at 100+ and the other is under 100, the team under can say <b>دبل</b> on a صن (no ثري or فور).</li>
+      <li><b>يقلب صن</b>: if you call حكم and everyone passes, you can flip your bid to صن.</li>
+      <li><b>قبلك</b>: after someone calls صن, any player ahead of them in the bidding order can take it with قبلك, and someone further ahead can take it from them. In round 2, only if the face-up card is an Ace.</li>
+      <li><b>كاشو</b>: if your first 5 cards are all 7s, 8s or 9s, you can call كاشو on your first bidding turn. Your cards are shown and the same dealer deals again.</li>
+      <li>Follow suit. In Hokum, if you can't follow, you must trump (unless your partner is winning) and overtrump if you can; trump leads must be beaten if possible.</li>
+    </ul>
+    <details><summary>Scoring &amp; projects</summary><ul>
+      <li>Hand worth 16 (Hokum) or 26 (Sun) plus projects. Last trick +10 abnat.</li>
+      <li>The bots declare their projects automatically; you declare yours with <b>مشاريع</b> during the first trick, before you play your card: Sira (3 in a row) 2/4, 50 (4 in a row) 5/10, 100 (5 in a row or four 10s/Ks/Qs/Js; four Aces in Hokum) 10/20, 400 (four Aces in Sun) 40. Only the team with the best project scores theirs.</li>
+      <li>Baloot: K+Q of trump in one hand = 2, never lost or doubled.</li>
+      <li>The buyers must out-score the defenders, or it's <b>Khasara</b>: everything goes to the defenders.</li>
+      <li>Hokum can be doubled: Double ×2 → Three ×3 → Four ×4 → <b>Gahwa</b> (the hand decides the game). Doubled hands are winner-takes-all.</li>
+      <li>Kaboot (all 8 tricks): 25 in Hokum, 44 in Sun.</li>
+      <li><b>قيد Gaid</b>: فهد and سعد sometimes break suit. Open قيد, tap the card they cheated with, then the led-suit card they played later. Right: you take 26 (Sun), 44 if the cheat blocked your Kaboot, or 16 (Hokum). Wrong: they take it. The hand ends either way.</li>
+      <li><b>سوا Siwa</b>: on your lead, claim every remaining trick. Right: you take the rest of the cards and the hand is scored normally. Wrong: they take the whole hand.</li>
+    </ul></details>
+  </dialog>
 
 
 <style>
@@ -235,33 +263,6 @@ body.rug .ops.act button.fire.lit{filter:none;background:radial-gradient(circle 
 body.rug .hint{color:#5a4a40}
 @media(max-width:600px){body.rug .tbl::before{inset:21% 17%}body.rug .av{width:38px;height:38px;font-size:18px}body.rug .nm{min-width:76px;font-size:13px}}
 </style>
-<div class="low">
-  <div class="box"><h3>Table talk</h3><ul id="log"></ul><div class="st" id="stats"></div></div>
-  <div class="box"><h3>House rules</h3>
-    <ul>
-      <li>You sit at the bottom; <b>خالد</b> (top) is your partner. Play goes counterclockwise. First to <b>152</b> wins.</li>
-      <li><b>Sun (صن)</b>: no trump, A 10 K Q J 9 8 7, points ×2. <b>Hokum (حكم)</b>: trump ranks J 9 A 10 K Q 8 7.</li>
-      <li>Round 1: Hokum in the face-up suit, Sun, or <b>Ashkal</b> (3rd and 4th bidders only; your partner takes the card as Sun). A Sun call beats Hokum. Round 2: Hokum in another suit, or Sun.</li>
-      <li>You can play any card — raised cards are the ones that follow the rules. Break them and an opponent bot catches you half the time.</li>
-      <li>In a doubled حكم (دبل, ثري, فور, قهوة) nobody may lead with حكم unless that's all they have. Caught in the same trick with <b>قيد → ربع في الدبل</b>.</li>
-      <li>If one team is at 100+ and the other is under 100, the team under can say <b>دبل</b> on a صن (no ثري or فور).</li>
-      <li><b>يقلب صن</b>: if you call حكم and everyone passes, you can flip your bid to صن.</li>
-      <li><b>قبلك</b>: after someone calls صن, any player ahead of them in the bidding order can take it with قبلك, and someone further ahead can take it from them. In round 2, only if the face-up card is an Ace.</li>
-      <li><b>كاشو</b>: if your first 5 cards are all 7s, 8s or 9s, you can call كاشو on your first bidding turn. Your cards are shown and the same dealer deals again.</li>
-      <li>Follow suit. In Hokum, if you can't follow, you must trump (unless your partner is winning) and overtrump if you can; trump leads must be beaten if possible.</li>
-    </ul>
-    <details><summary>Scoring &amp; projects</summary><ul>
-      <li>Hand worth 16 (Hokum) or 26 (Sun) plus projects. Last trick +10 abnat.</li>
-      <li>The bots declare their projects automatically; you declare yours with <b>مشاريع</b> during the first trick, before you play your card: Sira (3 in a row) 2/4, 50 (4 in a row) 5/10, 100 (5 in a row or four 10s/Ks/Qs/Js; four Aces in Hokum) 10/20, 400 (four Aces in Sun) 40. Only the team with the best project scores theirs.</li>
-      <li>Baloot: K+Q of trump in one hand = 2, never lost or doubled.</li>
-      <li>The buyers must out-score the defenders, or it's <b>Khasara</b>: everything goes to the defenders.</li>
-      <li>Hokum can be doubled: Double ×2 → Three ×3 → Four ×4 → <b>Gahwa</b> (the hand decides the game). Doubled hands are winner-takes-all.</li>
-      <li>Kaboot (all 8 tricks): 25 in Hokum, 44 in Sun.</li>
-      <li><b>قيد Gaid</b>: فهد and سعد sometimes break suit. Open قيد, tap the card they cheated with, then the led-suit card they played later. Right: you take 26 (Sun), 44 if the cheat blocked your Kaboot, or 16 (Hokum). Wrong: they take it. The hand ends either way.</li>
-      <li><b>سوا Siwa</b>: on your lead, claim every remaining trick. Right: you take the rest of the cards and the hand is scored normally. Wrong: they take the whole hand.</li>
-    </ul></details>
-  </div>
-</div>
 </div>
 
 <script>
@@ -872,15 +873,21 @@ $('snd').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('ba
 const CHAT=[],esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let unread=0;
 const BOTCHAT=['What a save!','هههه','يا حظك','ركز يا بطل','الله يعين','لا تستعجل','😂😂','🔥🔥'];
 function renderChat(){$('chatL').innerHTML=CHAT.length?CHAT.map(m=>`<div class="cm${m.p===0?' me':''}"><b>${NM[m.p]}</b>${esc(m.t)}</div>`).join(''):'<p class="cm0">Say something to the table.</p>';$('chatL').scrollTop=1e6;
-  $('chatBtn').innerHTML='💬'+(unread?`<b>${unread}</b>`:'')}
+  $('talkTab').innerHTML='💬 Table talk'+(unread?`<b>${unread}</b>`:'')}
 function chatPost(p,t){t=String(t).trim().slice(0,80);if(!t)return;
   if(NET.mode==='client'){CHAT.push({p:0,t});if(CHAT.length>50)CHAT.shift();renderChat();netSend({t:'chat',text:t});return}
   if(NET.mode==='host')for(let x=1;x<4;x++)if(CTRL[x]==='net'&&x!==p)send(x,{t:'chat',p,text:t});
   CHAT.push({p,t});if(CHAT.length>50)CHAT.shift();
-  if($('chatP').hidden&&p!==0)unread++;renderChat();
+  if(talkHidden()&&p!==0)unread++;renderChat();
   if(G&&G.bub){const b=esc(t);G.bub[p]=b;G.bubT=G.bubT||{};G.bubT[p]=performance.now();render();setTimeout(()=>{if(G&&G.bub&&G.bub[p]===b){G.bub[p]=null;render()}},3500)}
   if(NET.mode!=='client'&&HUM(p)&&CTRL.some(c=>c==='bot')&&Math.random()<.4){const bots=[0,1,2,3].filter(x=>!HUM(x)),who=bots[Math.floor(Math.random()*bots.length)];setTimeout(()=>chatPost(who,BOTCHAT[Math.floor(Math.random()*BOTCHAT.length)]),1200+Math.random()*1500)}}
-$('chatBtn').addEventListener('click',()=>{const P=$('chatP');P.hidden=!P.hidden;$('chatBtn').setAttribute('aria-expanded',String(!P.hidden));if(!P.hidden){unread=0;renderChat();$('chatI').focus()}else renderChat()});
+const talkHidden=()=>matchMedia('(max-width:1199px)').matches&&!document.body.classList.contains('talkon');
+const setTalk=on=>{document.body.classList.toggle('talkon',on);$('talkTab').setAttribute('aria-expanded',String(on));if(on)unread=0;renderChat()};
+$('talkTab').addEventListener('click',()=>setTalk(!document.body.classList.contains('talkon')));
+$('talkX').addEventListener('click',()=>setTalk(false));
+$('infoB').addEventListener('click',()=>$('rulesD').showModal());
+$('rulesX').addEventListener('click',()=>$('rulesD').close());
+$('rulesD').addEventListener('click',e=>{if(e.target===$('rulesD'))$('rulesD').close()});
 $('chatF').addEventListener('submit',e=>{e.preventDefault();chatPost(0,$('chatI').value);$('chatI').value=''});
 document.querySelector('.qc').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)chatPost(0,b.dataset.q)});
 renderChat();
@@ -960,7 +967,7 @@ function clientRecv(m){if(!m||typeof m!=='object')return;
   if(m.t==='lobby'){NET.lobby=m;if(NET.mode!=='client')renderLobby();return}
   if(m.t==='start'){startClient();return}
   if(m.t==='st'&&NET.mode==='client'){applySnap(m.s);return}
-  if(m.t==='chat'&&NET.mode==='client'){const p=((+m.p)-NET.mySeat+4)%4;CHAT.push({p,t:String(m.text||'').slice(0,80)});if(CHAT.length>50)CHAT.shift();if($('chatP').hidden)unread++;renderChat()}}
+  if(m.t==='chat'&&NET.mode==='client'){const p=((+m.p)-NET.mySeat+4)%4;CHAT.push({p,t:String(m.text||'').slice(0,80)});if(CHAT.length>50)CHAT.shift();if(talkHidden())unread++;renderChat()}}
 async function startClient(){await stopRun();NET.mode='client';$('fx').innerHTML='';$('lob').hidden=true;
   for(const id of['ng','spd'])$(id).hidden=true;CHAT.length=0;renderChat();
   G={score:[0,0],dealer:0,log:['Connected — waiting for the first deal…'],H:[[],[],[],[]],bub:{},trick:[],ct:null,panel:null,tricks:[0,0],abnat:[0,0],
@@ -1050,7 +1057,7 @@ body.rug .proof.q2{top:96px}body.rug .proof.q0{bottom:52px}
 body.rug .p0 .bub{left:auto;top:auto;bottom:100%;translate:-50% -6px 4px;left:50%}
 </style>
 <style id="compact">
-.wrap{padding:6px max(2vw,8px) 30px}
+.wrap{padding:6px max(2vw,8px) 4px}
 .top{gap:8px;margin-bottom:4px;flex-wrap:nowrap}
 h1{font-size:clamp(20px,3vw,26px)}
 .sc{gap:6px}.tm{padding:2px 9px;min-width:0;border-radius:9px}.tm small{font-size:11px;line-height:1.3}.tm b{font-size:17px;line-height:1.1}.bar{height:3px;margin-top:1px}
@@ -1074,5 +1081,29 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
  .ctl{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ctl .btn{flex:none;padding:0 8px;font-size:12px}
  .info{font-size:11px}
  .tbl,body.rug .tbl{height:clamp(250px,calc(100dvh - 330px),540px)}}
+</style>
+<style id="talkcss">
+.talk{position:fixed;top:8px;right:8px;bottom:8px;width:260px;z-index:30;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:13px}
+.talkh,.rdh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.talk h3,.rulesd h3{font:700 16px 'Reem Kufi',sans-serif;margin:0 0 4px}
+.talkx{border:0;background:transparent;color:var(--mut);font-size:16px;cursor:pointer;min-width:32px;min-height:32px;border-radius:8px}
+.talk #log{flex:1 1 40%;max-height:none;min-height:60px;overflow:auto;font-size:12.5px}
+.talk .st{font-size:11.5px;color:var(--mut);margin:4px 0}
+.talkc{flex:1 1 45%;min-height:150px;display:flex;flex-direction:column;border-top:2px solid var(--gold);padding-top:8px;margin-top:4px}
+.talk .chatl{flex:1;max-height:none;min-height:40px;margin-bottom:6px;font-size:13px}
+.talk .qc{margin-bottom:6px}.talk .qc button{min-height:30px;font-size:12.5px}
+.talk #chatF input{min-height:36px;font-size:14px;min-width:0}.talk #chatF button{min-height:36px;padding:0 10px}
+.talktab{display:none}
+@media(min-width:1200px){body{padding-right:276px}#talkX{display:none}}
+@media(max-width:1199px){
+ .talk{transform:translateX(calc(100% + 20px));transition:transform .25s;width:min(300px,86vw)}
+ body.talkon .talk{transform:none}
+ .talktab{display:block;position:fixed;right:0;top:50%;translate:0 -50%;writing-mode:vertical-rl;z-index:29;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--panel);color:var(--ink);padding:12px 5px;font:600 12px Inter,sans-serif;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.2)}
+ .talktab b{display:inline-block;margin-top:6px;min-width:18px;border-radius:9px;background:#d0101e;color:#fff;font:700 11px/18px Inter,sans-serif;writing-mode:horizontal-tb;text-align:center}}
+.infob{width:30px!important;min-width:30px;padding:0!important;border-radius:50%!important;font:italic 700 15px Georgia,serif!important}
+.rulesd{max-width:min(620px,92vw);max-height:86dvh;border:1px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--panel);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.rulesd::backdrop{background:rgba(0,0,0,.45)}
+.rulesd ul{padding-inline-start:18px;margin:6px 0;font-size:14px}
+.rulesd details summary{cursor:pointer;font-weight:600;min-height:32px}
 </style>
 </body></html>
