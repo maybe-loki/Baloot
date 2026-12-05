@@ -523,11 +523,11 @@ async function playHand(){
   }
   G.trick=[];G.turn=-1;G.pmenu=false;G.phase='end';resolveProj();render();
   let r=end?end.r:scoreHand();
-  const title=r.special?'Hand ended early':`${CN(G.ct)} — ${NM[G.ct.buyer]}`;
+  const title=`${CN(G.ct)} — ${NM[G.ct.buyer]}`;
   while(true){
     const o=[{k:'n',l:'Next hand'}];if(!r.special)o.push({k:'g',l:'قيد Gaid',ps:1});
     if(r.snd&&r.sndDone!==r)endSound(r.snd),r.sndDone=r;
-    const a=await ask(r.special?'Hand ended early':title,o,sumHtml(r));
+    const a=await ask(title,o,sumHtml(r));
     if(a.k==='g'){const g=await gaidMenu();if(g)r=gaidCalc(g,0);continue}
     break}
   applyR(r);G.show=null;render();
