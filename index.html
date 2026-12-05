@@ -307,14 +307,15 @@ function nt(a,f,t,dur,g,type='triangle',f1=0){const o=a.createOscillator(),gn=a.
   lp.type='lowpass';lp.frequency.value=type==='triangle'||type==='sine'?8000:2200;gn.gain.setValueAtTime(0,T0);gn.gain.linearRampToValueAtTime(g,T0+.015);gn.gain.setValueAtTime(g,T0+dur*.55);gn.gain.exponentialRampToValueAtTime(.001,T0+dur);
   o.connect(lp).connect(gn).connect(a.destination);o.start(T0);o.stop(T0+dur+.05)}
 const N=m=>440*Math.pow(2,(m-69)/12);
+// soft marimba/bell: a sine with a quiet overtone, fast attack, natural decay (warm=1 for a darker, rounder tone)
+function mb(a,f,t,dur,g,warm=0){const T0=a.currentTime+t,out=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=warm?1400:5000;out.connect(lp).connect(a.destination);
+  for(const[r,gg,d]of warm?[[1,1,1],[2,.12,.5]]:[[1,1,1],[4,.18,.25],[2.76,.06,.35]]){const o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=f*r;
+    gn.gain.setValueAtTime(0,T0);gn.gain.linearRampToValueAtTime(g*gg,T0+.008);gn.gain.exponentialRampToValueAtTime(.0008,T0+dur*d);o.connect(gn).connect(out);o.start(T0);o.stop(T0+dur*d+.05)}}
 const SFX={
-  win:a=>{[[72,0],[76,.11],[79,.22]].forEach(([m,t])=>{nt(a,N(m),t,.22,.16);nt(a,N(m+12),t,.18,.05,'sine')});
-    [72,76,79,84].forEach(m=>{nt(a,N(m),.36,.75,.1);nt(a,N(m),.36,.75,.035,'square')});nz(a,.5,7000,.8,.08,.36,'highpass')},
-  lose:a=>{[[67,0,.3],[66,.32,.3],[65,.64,.3]].forEach(([m,t,d])=>nt(a,N(m-12),t,d,.32,'sawtooth'));
-    nt(a,N(52),.96,.95,.34,'sawtooth',N(49));for(let i=0;i<6;i++)nt(a,N(52)-i*3,.98+i*.14,.12,.07,'sine')},
-  kaboot:a=>{const seq=[60,64,67,72,76,79,84];seq.forEach((m,i)=>{nt(a,N(m),i*.075,.2,.15);nt(a,N(m),i*.075,.18,.04,'square')});
-    const t=seq.length*.075+.05;[[72,76,79,84],[74,77,81,86],[76,79,84,88]].forEach((ch,j)=>ch.forEach(m=>{nt(a,N(m),t+j*.16,j<2?.16:1.1,.09);nt(a,N(m),t+j*.16,j<2?.14:1,.03,'square')}));
-    for(let i=0;i<10;i++)nt(a,N(96+(i%2)*4),t+.4+i*.06,.09,.04,'sine');nz(a,.9,6500,.7,.12,t+.32,'highpass');nz(a,.25,180,1,.5,t+.32,'lowpass')},
+  win:a=>{mb(a,N(76),0,.9,.22);mb(a,N(83),.13,1.3,.2);mb(a,N(88),.13,1.3,.07)},
+  lose:a=>{mb(a,N(64),0,.7,.24,1);mb(a,N(60),.22,1.4,.26,1);mb(a,N(48),.22,1.4,.1,1)},
+  kaboot:a=>{[72,76,79,84].forEach((m,i)=>mb(a,N(m),i*.1,.9,.17));[72,76,79,84,88].forEach(m=>mb(a,N(m),.46,2.2,.09));
+    [96,100,103].forEach((m,i)=>mb(a,N(m),.5+i*.09,.7,.035));nz(a,1.4,2500,.4,.05,.46)},
   play:a=>{if(!clip(a,'draw',.55,.97+Math.random()*.06)){nz(a,.09,2600,.7,.55);nz(a,.04,900,1.2,.5,.06)}},
   slam:a=>{if(!clip(a,'slam',.85)){nz(a,.45,160,.8,1.6,0,'lowpass');tn(a,140,38,.4,1);nz(a,.09,2200,.6,.9)}},
   flick:a=>{if(!clip(a,'draw',.5,1+Math.random()*.08))nz(a,.06,3800,1.3,.45)},
