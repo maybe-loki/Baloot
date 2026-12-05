@@ -418,7 +418,7 @@ async function showProof(p,cards){
   G.bub[p]=null;const me={p,cards};G.proofs=(G.proofs||[]).concat(me);render();
   const els=[...document.querySelectorAll(`#tblIn .proof.q${p} .cd`)],from=p===0?rc($('hand')):rc(q(`#tblIn .seat.p${p} .nm`));
   if(!RM){els.forEach(e=>e.style.visibility='hidden');
-    await Promise.all(els.map((e,i)=>fly(cardH(cards[i]),from,rc(e),{dur:460,delay:i*90,s0:.5,r0:ROT[p]}).then(()=>{if(e.isConnected)e.style.visibility='';sfx('flick')})))}
+    sfx('flick');await Promise.all(els.map((e,i)=>fly(cardH(cards[i]),from,rc(e),{dur:460,delay:i*90,s0:.5,r0:ROT[p]}).then(()=>{if(e.isConnected)e.style.visibility=''})))}
   say(p,lbl,true);log(`${NM[p]} shows ${lbl}: ${cards.map(cs).join(' ')}`);
   await wait(2600);
   const pts=[...document.querySelectorAll(`#tblIn .proof.q${p} .cd`)].map(rc);G.proofs=(G.proofs||[]).filter(x=>x!==me);if(G.bub[p]===lbl)G.bub[p]=null;render();
