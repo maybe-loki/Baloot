@@ -845,14 +845,14 @@ function render(){if(!G)return;playEsnd();
     else{const dl=DN(G.decl[0]);bh=`<div class="ops act"><button data-a="proj" ${G.declOpen[0]&&!P?'':'disabled'}>مشاريع${dl?` · ${dl}`:''}</button><button data-a="siwa" ${my&&!G.trick.length?'':'disabled'}>سوا</button><button data-a="gaid" ${my&&(G.hist.length||G.trick.some(x=>team(x.p)===1))?'':'disabled'}>قيد</button><button data-a="fire" class="fire${G.fire?' lit':''}" aria-pressed="${!!G.fire}" title="Slam your next card">🔥</button></div>`}}
   if($('bids').dataset.h!==bh){$('bids').innerHTML=bh;$('bids').dataset.h=bh}
   const L=G.wait?legal(0):[],hd=$('hand'),old={},anyOk=!!G.wait;
-  for(const e of hd.children)old[e.dataset.k]=e.getBoundingClientRect().left;
+  for(const e of hd.children){const r=e.getBoundingClientRect();old[e.dataset.k]=[r.left,r.top]}
   hd.className='hand'+(G.wait?' wt':'');
   if(!DRAG){if(SEL&&!(G.wait&&G.H[0].some(c=>ck(c)===SEL)))SEL=null;
   let items=G.H[0].map((c,i)=>({c,i,k:ck(c)})).reverse();
   if(HORD){const ix=k=>{const j=HORD.indexOf(k);return j<0?1e9:j};items=items.map((x,n)=>({...x,n})).sort((a,b)=>ix(a.k)-ix(b.k)||a.n-b.n)}
   hd.innerHTML=items.map(({c,i,k})=>{const lg=L.some(x=>same(x,c)),ok=anyOk;return cardH(c,(ok?'ok':'')+(lg?' lg':'')+(k===SEL?' sel':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="'+(k===SEL?'Play ':'Choose ')+cs(c)+'"':''} class="cd`)}).join('');}
   sizeHand();
-  if(!RM)for(const e of hd.children){const o=old[e.dataset.k];if(o==null)continue;const dx=o-e.getBoundingClientRect().left;if(Math.abs(dx)>1)e.animate([{translate:`${dx}px 0`},{translate:'0 0'}],{duration:260*speed,easing:'cubic-bezier(.25,.75,.35,1)'})}
+  if(!RM&&!DRAG)for(const e of hd.children){const o=old[e.dataset.k];if(o==null)continue;const r=e.getBoundingClientRect(),dx=o[0]-r.left,dy=o[1]-r.top;if(Math.abs(dx)>1||Math.abs(dy)>1)e.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:300*speed,easing:'cubic-bezier(.22,1.2,.36,1)'})}
   $('hint').textContent=G.wait&&G.declOpen&&G.declOpen[0]&&G.tn===0?'Your turn — declare projects with مشاريع before you play.':G.wait?(G.trick.length?'Your turn — raised cards follow the rules. You can play any card, but you might get caught.':'Your lead — play any card.'):G.panel?'':G.phase==='bid'&&G.turn>0?`${NM[G.turn]} is thinking…`:'';
   const s=stats();$('stats').textContent=`Your record on this device: ${s.w} won, ${s.l} lost.`;
   castSoon();$('spd').textContent='Speed: '+(speed===1?'normal':'fast');$('snd').textContent='Sound: '+(muted?'off':'on');$('snd').setAttribute('aria-pressed',String(!muted))}
@@ -873,7 +873,7 @@ let SEL=null,HORD=null,DRAG=null,noClick=false;
 async function pick(e){if(noClick){noClick=false;return}const el=e.target.closest('.cd.ok');if(!el||!G.wait)return;const k=el.dataset.k;
   if(SEL!==k){SEL=k;render();const n=q(`#hand [data-k="${k}"]`);if(n&&e.type==='keydown')n.focus();return}
   const f=G.wait,c=G.H[0][+el.dataset.i];G.wait=null;pend=null;SEL=null;
-  if(!RM)await el.animate([{transform:'translateY(-22px)'},{transform:'translateY(-46px) scale(1.04)'}],{duration:140*speed,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
+  if(!RM)await el.animate([{transform:'translateY(-22px)'},{transform:'translateY(-50px) scale(1.05)'}],{duration:190*speed,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}).finished.catch(()=>{});
   G.pickFrom=rc(el);f(c)}
 $('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('.cd');if(!el||e.button>0)return;
   const cards=[...$('hand').children],from=cards.indexOf(el);DRAG=null;
@@ -881,7 +881,8 @@ $('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('.cd');if
   const step=cards.length>1?(st.cx[cards.length-1]-st.cx[0])/(cards.length-1):1;
   const mv=ev=>{if(ev.pointerId!==st.id)return;const dx=ev.clientX-st.x0;
     if(!st.on){if(Math.abs(dx)<8)return;st.on=true;DRAG=st;el.classList.add('drag');try{el.setPointerCapture(st.id)}catch(_){}}
-    el.style.transform=`translate(${dx}px,-14px)`;const x=st.cx[from]+dx;let to=0;for(let j=0;j<cards.length;j++)if(j!==from&&x>st.cx[j])to=j>from?j:j+1;
+    const vx=ev.clientX-(st.lx??ev.clientX);st.lx=ev.clientX;st.rot=(st.rot||0)*.8+Math.max(-9,Math.min(9,vx*.6))*.2;
+    el.style.transform=`translate(${dx}px,-16px) rotate(${st.rot.toFixed(2)}deg) scale(1.06)`;const x=st.cx[from]+dx;let to=0;for(let j=0;j<cards.length;j++)if(j!==from&&x>st.cx[j])to=j>from?j:j+1;
     to=Math.max(0,Math.min(cards.length-1,to>from?to:to));st.to=to;
     cards.forEach((c,j)=>{if(c===el)return;c.style.transform=from<to&&j>from&&j<=to?`translateX(${-step}px)`:to<from&&j>=to&&j<from?`translateX(${step}px)`:''})};
   const up=ev=>{if(ev.pointerId!==st.id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
@@ -1212,7 +1213,7 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 #hand .cd{touch-action:none;user-select:none;-webkit-user-select:none}
 #hand .cd.ok:hover,#hand .cd.ok:focus-visible{transform:translateY(-8px)}
 #hand .cd.sel,#hand .cd.sel:hover{transform:translateY(-22px);box-shadow:0 10px 18px rgba(0,0,0,.4);outline:2px solid var(--gold);outline-offset:-2px}
-#hand .cd.drag{transition:none;z-index:9;cursor:grabbing;box-shadow:0 14px 26px rgba(0,0,0,.45)}
-#hand .cd{transition:transform .14s}
+#hand .cd{transition:transform .26s cubic-bezier(.22,1.25,.36,1),box-shadow .26s ease}
+#hand .cd.drag{transition:transform .07s linear,box-shadow .2s ease;z-index:9;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.45)}
 </style>
 </body></html>
