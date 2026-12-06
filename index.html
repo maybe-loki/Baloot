@@ -662,21 +662,23 @@ async function bidding(){
     let a;
     if(HUM(p)){
       while(true){
-        a=await askP(p,'Round 2 — your call',[{k:'h2',l:'حكم ثاني'},{k:'sun',l:'صن'},{k:'pass',l:PASS(p,2)}],`<p>Face-up card: <b>${cs(G.up)}</b> (no حكم in ${SN[us]} now)</p>`,true);
+        a=await askP(p,'Round 2 — your call',[{k:'h2',l:'حكم ثاني'},{k:'sun',l:'صن'},...(i>=2?[{k:'ashkal',l:'أشكل'}]:[]),{k:'pass',l:PASS(p,2)}],`<p>Face-up card: <b>${cs(G.up)}</b> (no حكم in ${SN[us]} now)</p>`,true);
         if(a.k!=='h2')break;
         const sb=await askP(p,'حكم ثاني — which suit?',[...others.map(s=>({k:'h2',t:s,l:`حكم ${SY[s]}`})),{k:'back',l:'رجوع',ps:1}],`<p>Only you see this. The suit is revealed if nobody answers صن or دبل.</p>`,true);
         if(sb.k!=='back'){a=sb;break}
       }
     }else a=await botBid(p,2,null,null,i);
     if(a.k==='sun'){say(p,'صن');return{type:'sun',buyer:await qablak(p,2)}}
+    if(a.k==='ashkal'){say(p,'أشكل');return{type:'sun',buyer:part(p),ashkal:p}}
     if(a.k!=='h2'){say(p,p===G.dealer?'ورق':PASS(p,2));continue}
     say(p,'حكم ثاني');log(`${NM[p]}: حكم ثاني`);
     // everyone else answers: بس, صن — or دبل for the opponents
     for(let j=1;j<4;j++){const r=(p+j)%4,opp=team(r)!==team(p);G.turn=r;render();
-      const o=[{k:'pass',l:'بس'},{k:'sun',l:'صن'}];if(opp)o.push({k:'dbl',l:'دبل'});
+      const o=[{k:'pass',l:'بس'},{k:'sun',l:'صن'}];if((r-G.dealer+3)%4>=2)o.push({k:'ashkal',l:'أشكل'});if(opp)o.push({k:'dbl',l:'دبل'});
       const x=HUM(r)?await askP(r,`${NM[p]} said حكم ثاني`,o,`<p>${team(p)===team(r)?'Your partner':'An opponent'} wants حكم in a suit they'll name if everyone passes.</p>`,true):await botAnswer(r,p,opp);
       say(r,x.l);
       if(x.k==='sun')return{type:'sun',buyer:await qablak(r,2)};
+      if(x.k==='ashkal')return{type:'sun',buyer:part(r),ashkal:r};
       // دبل closes the bidding: nobody can take صن after it
       if(x.k==='dbl'){log(`${NM[r]}: دبل!`);await wait(300);G.bub={};say(p,`حكم ${SY[a.t]}`);return{type:'hokum',trump:a.t,buyer:p,dbl:r}}}
     await wait(300);G.bub={};say(p,`حكم ${SY[a.t]}`);
