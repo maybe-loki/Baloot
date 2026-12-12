@@ -332,7 +332,7 @@ function voxFor(t){t=String(t).replace(/[!×\d]/g,'').trim();
 let lastVox=0;
 function speak(p,t){if(muted)return;const a=ac();if(!a||!BUF.voice)return;const ks=voxFor(t);if(!ks.length)return;let at=Math.max(a.currentTime+.02,lastVox);const r=VRATE[p]||1;
   for(const k of ks){const v=VOX[k];if(!v)continue;const[o,d]=v[Math.floor(Math.random()*v.length)];
-    const src=a.createBufferSource(),g=a.createGain();src.buffer=BUF.voice;src.playbackRate.value=r;g.gain.value=1.2;src.connect(g).connect(a.destination);
+    const src=a.createBufferSource(),g=a.createGain();src.buffer=BUF.voice;src.playbackRate.value=r;g.gain.value=.65;src.connect(g).connect(a.destination);
     src.start(at,o,d);at+=d/r}
   lastVox=at}
 function sfx(k){if(muted)return;const a=ac();if(!a)return;try{SFX[k](a)}catch(e){}}
