@@ -500,14 +500,13 @@ async function playHand(){
     for(let i=0;i<4;i++){
       const p=(lead+i)%4;G.turn=p;render();
       const prf=t===1&&G.projTeam!==null&&team(p)===G.projTeam&&G.pj[p].length?proofCards(p):null;
-      if(t===0&&HUM(p))announceDecl(p);
       let c,slam=false;
       if(HUM(p)){
         while(true){const a=await cardP(p);
           if(a.act==='gaid'){const g=CTRL[p]==='net'?a.g:await gaidMenu();if(g){resolveProj();end={r:gaidCalc(g,p)};break hand}continue}
           if(a.act==='siwa'){const s=await siwa(p);if(s==='ok')break hand;if(s){end=s;break hand}continue}
           c=a.c;slam=!!a.fire;break}
-        if(t===0)lockDecl(p);
+        if(t===0)lockDecl(p,true);
         noteCheat(p,c);
       }else{
         const sp=botSpotLead(p);if(sp){await callByBot(sp);end={r:gaidCalc(sp.g,sp.by)};break hand}
@@ -515,8 +514,8 @@ async function playHand(){
       if(!HUM(p)&&G.trick.length&&winIdx(G.trick.concat({p,c}))===G.trick.length&&(pv(c)>=10||(T()&&c.s===T()&&G.trick[0].c.s!==T()))&&Math.random()<.3)slam=true;
       await animPlay(p,c,slam);if(prf)showProof(p,prf).catch(()=>{});await wait(slam?250:10);
       {const sp=botSpotProof(p,c);if(sp){await callByBot(sp);end={r:gaidCalc(sp.g,sp.by)};break hand}}
-      if(slam&&!HUM(p)&&Math.random()<.3)chatPost(p,'What a save!');
-      if(t===0&&!HUM(p)&&G.pj[p].length)say(p,G.pj[p].map(x=>PN[x.v]).join(' + '));
+      if(slam&&!HUM(p)&&!NET.mode&&Math.random()<.3)chatPost(p,'What a save!');
+      if(t===0&&G.pj[p].length){const l=G.pj[p].map(x=>PN[x.v]).join(' + ');if(HUM(p)){if(l!==G.said[p]){G.said[p]=l;say(p,l);log(`${NM[p]}: ${l}`)}}else say(p,l)}
       render();
     }
     const w=G.trick[winIdx(G.trick)].p;
@@ -553,9 +552,9 @@ function sumWait(ms){return new Promise((res,rej)=>{let done=false;const fin=v=>
 function popHtml(sp,html){return `<div class="sumpop"><div class="pnb"><h2>${sp.title}</h2>${html}${sp.gaid?'<div class="ops"><button data-sum="g" class="ps">قيد</button></div>':''}</div><button class="sumx" data-sum="x" aria-label="Close">✕</button></div>`}
 function applyR(r){for(const i of[0,1])G.score[i]+=r.pts[i];if(r.game!=null)G.score[r.game]=Math.max(G.score[r.game],152)}
 const DN=d=>Object.entries(PN).filter(([v])=>d[v]).map(([v,n])=>d[v]>1?`${n} ×${d[v]}`:n).join(' + ');
-function announceDecl(p){const acc=[],d=G.decl[p];for(const v of[20,50,100,400]){const have=G.myProj[p].filter(x=>x.v===v).sort((a,b)=>b.k-a.k);acc.push(...have.slice(0,d[v]||0))}
-  const l=acc.map(x=>PN[x.v]).join(' + ');if(l&&l!==G.said[p]){G.said[p]=l;say(p,l);log(`${NM[p]}: ${l}`)}return acc}
-function lockDecl(p){if(!G.declOpen[p])return;G.declOpen[p]=false;if(p===0)G.pmenu=false;G.pj[p]=announceDecl(p)}
+function announceDecl(p,quiet){const acc=[],d=G.decl[p];for(const v of[20,50,100,400]){const have=G.myProj[p].filter(x=>x.v===v).sort((a,b)=>b.k-a.k);acc.push(...have.slice(0,d[v]||0))}
+  const l=acc.map(x=>PN[x.v]).join(' + ');if(!quiet&&l&&l!==G.said[p]){G.said[p]=l;say(p,l);log(`${NM[p]}: ${l}`)}return acc}
+function lockDecl(p,quiet){if(!G.declOpen[p])return;G.declOpen[p]=false;if(p===0)G.pmenu=false;G.pj[p]=announceDecl(p,quiet)}
 function resolveProj(){if(G.projDone)return;G.projDone=true;for(let p=0;p<4;p++)if(HUM(p))lockDecl(p);
   let best=-1,bk=-1;for(let i=0;i<4;i++){const p=(G.dealer+1+i)%4;for(const x of G.pj[p])if(x.k>bk){bk=x.k;best=p}}
   const sc=G.ct.type==='sun'?SPJ:HPJ;G.projPts=[0,0];
@@ -803,8 +802,21 @@ async function callByBot(sp){say(sp.by,'قيد!');log(`${NM[sp.by]}: قيد!`);r
 function gaidR(){const tr=G.trick;if(!tr.length)return{type:'r',t:G.tn,i:0,p:-1,cheat:null,led:null,before:[],evid:null};
   return{type:'r',t:G.tn,i:0,p:tr[0].p,cheat:tr[0].c,led:tr[0].c.s,before:[],evid:null,illegal:!!G.leadIllegal}}
 // a decision from any person: this browser, or a friend over the network
-function askP(p,title,opts,html='',bar=false){return CTRL[p]==='net'?netAsk(p,title,opts,html,bar):ask(title,opts,html,bar)}
-async function cardP(p){if(CTRL[p]==='net')return netCard(p);const a=await humanCard();if(a.act)return a;const fire=!!G.fire;G.fire=false;return{c:a,fire}}
+// online games: every human has 10 seconds per decision; when time runs out the game decides for them
+const TURN_MS=10000;let tmrT=0;
+const online=()=>NET.mode==='host'&&NET.started;
+function defOpt(opts){return opts.find(o=>['pass','n','keep','back','no'].includes(o.k)||o.ps)||opts[opts.length-1]}
+function startTmr(p,onOut){clearTimeout(tmrT);if(!online())return;G.tmr={p,end:performance.now()+TURN_MS};render();tmrT=setTimeout(()=>{G.tmr=null;onOut()},TURN_MS)}
+function stopTmr(){clearTimeout(tmrT);tmrT=0;if(G.tmr){G.tmr=null;render()}}
+async function askP(p,title,opts,html='',bar=false){
+  startTmr(p,()=>{if(CTRL[p]==='net'){const R=NET.req;if(R&&R.p===p&&R.kind==='ask'){NET.req=null;R.res(defOpt(R.opts))}}
+    else if(G.panel){const P=G.panel;G.panel=null;pend=null;P.res(defOpt(P.opts))}render()});
+  try{return await(CTRL[p]==='net'?netAsk(p,title,opts,html,bar):ask(title,opts,html,bar))}finally{stopTmr()}}
+async function cardP(p){
+  startTmr(p,()=>{if(CTRL[p]==='net'){const R=NET.req;if(R&&R.p===p&&R.kind==='card'){NET.req=null;R.res({c:botCard(p)})}}
+    else if(G.wait&&!G.gd){const f=G.wait;G.wait=null;pend=null;SEL=null;PRE=null;f(botCard(0))}render()});
+  try{return await cardP2(p)}finally{stopTmr()}}
+async function cardP2(p){if(CTRL[p]==='net')return netCard(p);const a=await humanCard();if(a.act)return a;const fire=!!G.fire;G.fire=false;return{c:a,fire}}
 
 function scoreHand(){
   const ct=G.ct,sun=ct.type==='sun',b=team(ct.buyer),d=1-b,tot=sun?26:16,ab=G.abnat,m=G.mult;
@@ -830,13 +842,13 @@ function sizeHand(){const hd=$('hand');if(!hd)return;const n=hd.children.length,
   hd.style.setProperty('--hcw',cw.toFixed(1)+'px');hd.style.setProperty('--hm',m.toFixed(1)+'px')}
 addEventListener('resize',()=>{if(G)sizeHand()});
 function render(){if(!G)return;playEsnd();
-  for(const i of[0,1]){$('s'+i).textContent=G.score[i];$('l'+i).textContent=(i?'لهم — ':'لنا — ')+NM[i]+' و'+NM[i+2];$('b'+i).style.width=Math.min(100,G.score[i]/152*100)+'%'}
+  for(const i of[0,1]){$('s'+i).textContent=G.score[i];{const el=$('l'+i),nm=(i?'لهم':'لنا')+' — '+NM[i]+' و'+NM[i+2];if(el.dataset.t!==nm){el.dataset.t=nm;el.dir='rtl';el.title=nm;el.innerHTML=`${i?'لهم':'لنا'} — <bdi>${esc(NM[i])}</bdi> و<bdi>${esc(NM[i+2])}</bdi>`}}$('b'+i).style.width=Math.min(100,G.score[i]/152*100)+'%'}
   const ct=G.ct;
   $('ctr').innerHTML=ct?`Contract: <b>${CN(ct)}</b> · ${NM[ct.buyer]}${G.mult!==1?` · <b>${G.mult==='g'?'قهوة':'×'+G.mult}</b>`:''}`:G.phase==='bid'?'Bidding…':'Contract: —';
   $('live').innerHTML=ct?`This hand — Us: <b>${G.tricks[0]}</b> tricks, ${G.abnat[0]} abnat · Them: <b>${G.tricks[1]}</b>, ${G.abnat[1]}`:'';
   let h='';
   for(let p=0;p<4;p++){const on=G.turn===p||G.win===p;
-    h+=`<div class="seat p${p} ${on?'on':''}">${p===0?'':`<div class="backs">${G.H[p].map((_,i,a)=>`<i style="--k:${(i-(a.length-1)/2).toFixed(1)}"></i>`).join('')}</div>`}<div class="nm"><i class="av">${NM[p][0]}</i>${NM[p]}${p===2?' · شريكك':''}${ct&&ct.buyer===p?`<span class="chip ct">${ct.type==='sun'?'صن':`حكم <b class="${'HD'.includes(ct.trump)?'rs':''}">${SY[ct.trump]}</b>`}</span>`:''}</div>${G.dealer===p?'<div class="dl">الموزع</div>':''}${G.bub[p]?`<div class="bub" style="animation-delay:-${Math.min(1000,Math.round(performance.now()-((G.bubT||{})[p]||0)))}ms">${G.bub[p]}</div>`:''}</div>`}
+    h+=`<div class="seat p${p} ${on?'on':''}">${p===0?'':`<div class="backs">${G.H[p].map((_,i,a)=>`<i style="--k:${(i-(a.length-1)/2).toFixed(1)}"></i>`).join('')}</div>`}<div class="nm"><i class="av">${NM[p][0]}</i><bdi>${esc(NM[p])}</bdi>${p===2?' · شريكك':''}${ct&&ct.buyer===p?`<span class="chip ct">${ct.type==='sun'?'صن':`حكم <b class="${'HD'.includes(ct.trump)?'rs':''}">${SY[ct.trump]}</b>`}</span>`:''}</div>${G.dealer===p?'<div class="dl">الموزع</div>':''}${G.tmr&&G.tmr.p===p?`<div class="tmr"><i style="animation-duration:${TURN_MS}ms;animation-delay:-${Math.max(0,Math.round(TURN_MS-(G.tmr.end-performance.now())))}ms"></i></div>`:''}${G.bub[p]?`<div class="bub" style="animation-delay:-${Math.min(1000,Math.round(performance.now()-((G.bubT||{})[p]||0)))}ms">${G.bub[p]}</div>`:''}</div>`}
   h+=`<div class="ctr">${G.showDeck?'<div class="cd back dk"></div>':''}${G.up?cardH(G.up,'upc'):''}${G.trick.map(x=>cardH(x.c,'tc').replace('<div class="cd',`<div data-p="${x.p}" style="transform:translate(-50%,-50%) translate(${OFF[x.p]}) rotate(${ROT[x.p]+x.j}deg)" class="cd`)).join('')}</div>`;
   for(const pr of G.proofs||[])h+=`<div class="proof q${pr.p}">${pr.cards.map(c=>cardH(c)).join('')}</div>`;
   if(G.show){const n=G.show.length,J=G.showJ&&G.showJ.length===n?G.showJ:G.show.map(()=>({x:0,y:0,r:0}));h+=`<div class="fan">${G.show.map((c,i)=>{const k=i-(n-1)/2,j=J[i],r=Math.round(k*5+j.r);return cardH(c).replace('<div class="cd',`<div data-r="${r}" style="left:calc(50% + ${(k*.7+j.x).toFixed(2)}*var(--cw) - var(--cw)/2);top:calc(50% - var(--cw)*.7 + ${(j.y).toFixed(2)}*var(--cw));transform:rotate(${r}deg);z-index:${j.z??i}" class="cd`)}).join('')}</div>`}
@@ -957,7 +969,7 @@ function chatPost(p,t){t=String(t).trim().slice(0,80);if(!t)return;
   CHAT.push({p,t});if(CHAT.length>50)CHAT.shift();
   if(talkHidden()&&p!==0)unread++;renderChat();
   if(G&&G.bub){const b=esc(t);G.bub[p]=b;G.bubT=G.bubT||{};G.bubT[p]=performance.now();render();setTimeout(()=>{if(G&&G.bub&&G.bub[p]===b){G.bub[p]=null;render()}},3500)}
-  if(NET.mode!=='client'&&HUM(p)&&CTRL.some(c=>c==='bot')&&Math.random()<.4){const bots=[0,1,2,3].filter(x=>!HUM(x)),who=bots[Math.floor(Math.random()*bots.length)];setTimeout(()=>chatPost(who,BOTCHAT[Math.floor(Math.random()*BOTCHAT.length)]),1200+Math.random()*1500)}}
+  if(!NET.mode&&HUM(p)&&CTRL.some(c=>c==='bot')&&Math.random()<.4){const bots=[0,1,2,3].filter(x=>!HUM(x)),who=bots[Math.floor(Math.random()*bots.length)];setTimeout(()=>chatPost(who,BOTCHAT[Math.floor(Math.random()*BOTCHAT.length)]),1200+Math.random()*1500)}}
 const talkHidden=()=>matchMedia('(max-width:1199px)').matches&&!document.body.classList.contains('talkon');
 const setTalk=on=>{document.body.classList.toggle('talkon',on);$('talkTab').setAttribute('aria-expanded',String(on));if(on)unread=0;renderChat()};
 $('talkTab').addEventListener('click',()=>setTalk(!document.body.classList.contains('talkon')));
@@ -1021,7 +1033,7 @@ function castSoon(){if(NET.mode!=='host'||!NET.started||castT)return;castT=setTi
 function snap(s){const now=performance.now(),R=NET.req&&NET.req.p===s?NET.req:null,P=G.panel,ba={};
   for(const k in G.bub||{})if(G.bub[k])ba[k]=Math.round(now-((G.bubT||{})[k]||now));
   return{seat:s,names:NM.slice(),H:G.H[s]||[],n:G.H.map(h=>h.length),up:G.up||null,showDeck:!!G.showDeck,trick:G.trick||[],bub:G.bub||{},bubA:ba,
-    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,showJ:G.showJ||null,proofs:G.proofs||[],esnd:G.esnd||null,sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
+    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,showJ:G.showJ||null,proofs:G.proofs||[],esnd:G.esnd||null,tmr:G.tmr?{p:G.tmr.p,rem:Math.round(G.tmr.end-performance.now())}:null,sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
     hist:G.hist||[],tn:G.tn||0,log:(G.log||[]).slice(0,14),gdw:G.gd?{by:0,step:G.gd.step,type:G.gd.type||'',t:G.gd.t,i:G.gd.i}:(G.gdw||null),declOpen:!!(G.declOpen&&G.declOpen[s]),info:P&&!P.bar?{title:P.title,html:P.html}:null,
     req:R?(R.kind==='card'?{id:R.id,kind:'card'}:{id:R.id,kind:'ask',title:R.title,opts:R.ropts,html:R.html,bar:R.bar}):null}}
 function hostStart(){NET.started=true;NET.mode='host';
@@ -1059,7 +1071,7 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   const bub={},bubT={},now=performance.now();for(const k in S.bub)if(S.bub[k]){bub[R(+k)]=S.bub[k];bubT[R(+k)]=now-((S.bubA||{})[k]||0)}
   for(const k in bub)if(bub[k]!==(G.bub||{})[k]&&now-bubT[k]<800)speak(+k,bub[k]);
   Object.assign(G,{score:tv(S.score),tricks:tv(S.tricks),abnat:tv(S.abnat),dealer:R(S.dealer),turn:S.turn>=0?R(S.turn):-1,win:S.win!=null?R(S.win):null,
-    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,showJ:S.showJ||null,esnd:S.esnd||null,sumPop:S.sumPop||null,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
+    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,showJ:S.showJ||null,tmr:S.tmr?{p:R(S.tmr.p),end:performance.now()+S.tmr.rem}:null,esnd:S.esnd||null,sumPop:S.sumPop||null,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
     H:[0,1,2,3].map(v=>v===0?S.H:Array(S.n[A(v)]).fill(0)),trick:S.trick.map(x=>({...x,p:R(x.p)})),bub,bubT,
     hist:S.hist.map(h=>({t:h.t,w:R(h.w),cards:h.cards.map(x=>({...x,p:R(x.p)}))})),tn:S.tn,log:S.log,info:S.info,declOpen:[S.declOpen],
     gdw:S.gdw&&S.gdw.by!==s?{...S.gdw,by:R(S.gdw.by)}:null});
@@ -1238,5 +1250,16 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 #hand .cd.pre{transform:translateY(-16px);outline:3px dashed var(--gold);outline-offset:2px;box-shadow:0 10px 18px rgba(0,0,0,.35)}
 #hand .cd.toplay{box-shadow:0 0 0 3px var(--gold),0 20px 34px rgba(0,0,0,.5)!important}
 #hand .cd.drag{transition:transform .07s linear,box-shadow .2s ease;z-index:9;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+</style>
+<style id="tmrcss">
+.seat .tmr{width:100%;min-width:70px;height:5px;margin-top:3px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
+.seat .tmr i{display:block;height:100%;background:linear-gradient(90deg,#d0101e,#e8a317 35%,#3fae5a 70%);transform-origin:left;animation-name:tmrDrain;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes tmrDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#hand .cd{transition:transform .22s cubic-bezier(.22,1.25,.36,1),box-shadow .22s ease}
+#hand .cd:not(.sel):not(.pre):not(.drag):hover{transform:translateY(-10px);box-shadow:0 10px 18px rgba(0,0,0,.35)}
+#hand .cd.lg:not(.sel):not(.pre):not(.drag):hover{transform:translateY(-14px)}
+.top{flex-wrap:wrap;row-gap:4px}.top h1{flex:none;white-space:nowrap}
+.tm small{display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:820px){.top{flex-wrap:wrap}.sc{order:2}}
 </style>
 </body></html>
