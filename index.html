@@ -639,7 +639,7 @@ async function bidding(){
   const us=G.up.s;let hok=null,hokI=-1;
   say(G.dealer,'أول');log(`${NM[G.dealer]}: أول`);await wait(500);
   for(let i=0;i<4;i++){const p=(G.dealer+1+i)%4,o=[];
-    if(hok===null)o.push({k:'hokum',t:us,l:`حكم ${SY[us]}`});
+    if(hok===null)o.push({k:'hokum',t:us,l:'حكم'});
     o.push({k:'sun',l:'صن'});if(i>=2)o.push({k:'ashkal',l:'أشكل'});o.push({k:'pass',l:PASS(p,1)});
     G.turn=p;render();
     const ks=G.H[p].length===5&&G.H[p].every(c=>'789'.includes(c.r));if(ks)o.unshift({k:'kasho',l:'كاشو'});
