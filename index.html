@@ -1006,7 +1006,21 @@ const seatOfPeer=id=>{for(let p=1;p<4;p++)if(NET.seats[p].peer===id)return p;ret
 function lobbyCast(){const L={t:'lobby',code:NET.code,started:NET.started,seats:NET.seats.map(x=>({kind:x.kind,name:x.name||''}))};
   for(const id in NET.people){const c=NET.people[id].conn;if(c.open)c.send({...L,you:seatOfPeer(id)})}renderLobby()}
 function hostRecv(conn,m){if(!m||typeof m!=='object')return;const id=conn.peer;
-  if(m.t==='hello'){NET.people[id]={conn,name:cleanName(m.name)||'Player'};if(NET.started)conn.send({t:'lobby',code:NET.code,started:true,seats:[],you:null});else lobbyCast();return}
+  if(m.t==='hello'){const cid=String(m.cid||id).slice(0,40),name=cleanName(m.name)||'Player';
+    NET.banned=NET.banned||new Set();NET.gone=NET.gone||{};
+    if(NET.banned.has(cid)){conn.send({t:'kicked'});setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
+    // the same device opening the link again replaces its old connection instead of taking another seat
+    const old=Object.keys(NET.people).find(k=>NET.people[k].cid===cid&&k!==id);
+    NET.people[id]={conn,name,cid};
+    if(old){const oc=NET.people[old].conn;delete NET.people[old];for(let x=1;x<4;x++)if(NET.seats[x].peer===old)NET.seats[x]={...NET.seats[x],peer:id,name};
+      try{oc.send({t:'dup'});setTimeout(()=>{try{oc.close()}catch(e){}},300)}catch(e){}}
+    const mySeat=seatOfPeer(id);
+    if(NET.started){
+      let st=mySeat;
+      if(st==null&&NET.gone[cid]!=null){const g=NET.gone[cid];if(NET.seats[g].kind==='bot'){NET.seats[g]={kind:'net',peer:id,name};CTRL[g]='net';delete NET.gone[cid];st=g;log(`${NM[g]} is back at the table.`);render()}}
+      if(st!=null){conn.send({t:'start'});setTimeout(()=>{castT=0;send(st,{t:'st',s:snap(st)})},400)}
+      else conn.send({t:'lobby',code:NET.code,started:true,seats:[],you:null})}
+    else lobbyCast();return}
   const who=NET.people[id];if(!who)return;
   if(m.t==='sit'&&!NET.started){const st=+m.s;if(st>=1&&st<=3&&NET.seats[st].kind==='bot'){for(let x=1;x<4;x++)if(NET.seats[x].peer===id)NET.seats[x]={kind:'bot'};NET.seats[st]={kind:'net',peer:id,name:who.name}}lobbyCast();return}
   if(!NET.started)return;const p=seatOfPeer(id);if(p==null||CTRL[p]!=='net')return;
@@ -1019,7 +1033,8 @@ function hostRecv(conn,m){if(!m||typeof m!=='object')return;const id=conn.peer;
   if(m.t==='play'){const c=G.H[p].find(x=>m.c&&x.r===m.c.r&&x.s===m.c.s);if(c){NET.req=null;R.res({c,fire:!!m.fire})}return}
   if(m.t==='act'&&m.act==='siwa'&&!G.trick.length){NET.req=null;R.res({act:'siwa'});return}
   if(m.t==='gaid'){const g=gaidFrom(m.type,+m.tk,+m.i,+m.ei);if(g&&(g.type==='r'||team(g.p)!==team(p))){NET.req=null;G.gdw=null;R.res({act:'gaid',g})}}}
-function hostLost(id){if(!NET.people[id])return;delete NET.people[id];const p=seatOfPeer(id);
+function hostLost(id,kicked){if(!NET.people[id])return;const cid=NET.people[id].cid;delete NET.people[id];const p=seatOfPeer(id);
+  if(p!=null&&NET.started&&!kicked&&cid){NET.gone=NET.gone||{};NET.gone[cid]=p}
   if(p!=null){NET.seats[p]={kind:'bot'};
     if(NET.started&&CTRL[p]==='net'){CTRL[p]='bot';log(`${NM[p]} left the table — a bot takes over the seat.`);
       if(NET.req&&NET.req.p===p){const R=NET.req;NET.req=null;R.res(R.kind==='card'?{c:botCard(p)}:(R.opts.find(o=>['pass','n','keep'].includes(o.k))||R.opts[R.opts.length-1]))}render()}}
@@ -1050,9 +1065,11 @@ async function joinTable(name,code){
     pr.on('error',e=>{clearTimeout(to);rej(e.type==='peer-unavailable'?new Error('No table found with that code'):e)})});
   Object.assign(NET,{mode:'joined',peer:pr,conn,code,name});
   conn.on('data',clientRecv);conn.on('close',()=>{if(NET.mode==='left')return;NET.mode='left';openLobby();lobMsg('The host closed the table.')});
-  conn.send({t:'hello',name});lobMsg('')}
+  conn.send({t:'hello',name,cid:deviceId()});lobMsg('')}
 function netSend(m){if(NET.conn&&NET.conn.open)NET.conn.send(m)}
+function deviceId(){let v=null;try{v=localStorage.getItem('balootCid')}catch(e){}if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('balootCid',v)}catch(e){}}return v}
 function clientRecv(m){if(!m||typeof m!=='object')return;
+  if(m.t==='kicked'||m.t==='dup'){NET.mode='left';try{NET.peer&&NET.peer.destroy()}catch(e){}openLobby();lobMsg(m.t==='kicked'?'The host removed you from the table.':'You opened this table in another tab or window, so this one was closed.');return}
   if(m.t==='lobby'){NET.lobby=m;if(NET.mode!=='client')renderLobby();return}
   if(m.t==='start'){startClient();return}
   if(m.t==='st'&&NET.mode==='client'){applySnap(m.s);return}
@@ -1093,18 +1110,18 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   if(prev.length&&!G.trick.length&&G.win!=null&&prevPts.length===prev.length){const cp=part(G.win),to=cp===0?rc(q('#tblIn .seat.p0 .nm')):seatPt(cp);
     prev.forEach((x,i)=>fly(cardH(x.c),prevPts[i],to,{delay:i*50,dur:480,s1:.35,r0:ROT[x.p]+x.j,r1:ROT[cp],fade:true}))}}
 // ----- lobby screen -----
-function seatsHtml(seats,mine,canSit){return `<div class="seats">${seats.map((x,i)=>`<div class="st${mine===i?' me':''}"><div><b>${x.kind==='bot'?'Bot':esc(x.name)}${mine===i?' (you)':''}</b><small>${SEATN[i]} · team ${i%2?'B':'A'}</small></div>${canSit&&x.kind==='bot'&&i>0?`<button data-l="sit,${i}">Sit here</button>`:''}</div>`).join('')}</div>`}
+function seatsHtml(seats,mine,canSit,host){return `<div class="seats">${seats.map((x,i)=>`<div class="st${mine===i?' me':''}"><div><b>${x.kind==='bot'?'Bot':esc(x.name)}${mine===i?' (you)':''}</b><small>${SEATN[i]} · team ${i%2?'B':'A'}</small></div>${canSit&&x.kind==='bot'&&i>0?`<button data-l="sit,${i}">Sit here</button>`:''}${host&&i>0?`<div class="hc">${!NET.started?[1,2,3].filter(j=>j!==i).map(j=>`<button class="ps" data-l="mv,${i},${j}" title="Swap with ${SEATN[j]}">↔ ${SEATN[j].split(' · ')[0].replace("Host's partner",'Partner')}</button>`).join(''):''}${x.kind==='net'?`<button class="kick" data-l="kick,${i}">Kick</button>`:''}</div>`:''}</div>`).join('')}</div>`}
 function renderLobby(){const b=$('lobBody');if(!b)return;const nm=esc(NET.name||savedName());let h='';
   if(NET.mode==='hosting'){const link=location.origin+location.pathname+'?join='+NET.code;
     h=`<h2>Your table</h2><p>Friends open this website, choose Online → Join, and type this code:</p><div class="code">${NET.code}</div>
       <div class="row"><button class="ps" data-l="copy">Copy invite link</button></div><p style="font-size:13px;overflow-wrap:anywhere">${esc(link)}</p>
-      <h3>Seats</h3>${seatsHtml(NET.seats,0,false)}<p>Empty seats are played by bots. Your partner sits at the top.</p>
+      <h3>Seats</h3>${seatsHtml(NET.seats,0,false,true)}<p>Empty seats are played by bots. Your partner sits at the top. Use ↔ to move players between seats and teams.</p>
       <div class="row"><button data-l="start">Start game</button><button class="ps" data-l="leave">Close table</button></div>`}
   else if(NET.mode==='joined'){const L=NET.lobby;
     h=L&&L.started&&L.you==null?`<h2>Game already started</h2><p>This table started without you. Ask the host to start a new one.</p><div class="row"><button class="ps" data-l="leave">Leave</button></div>`
       :`<h2>Table ${esc(NET.code)}</h2><p>${L&&L.you!=null?'You\'re seated. Waiting for the host to start…':'Pick a seat.'}</p>${L?seatsHtml(L.seats,L.you,true):'<p>Loading seats…</p>'}<div class="row"><button class="ps" data-l="leave">Leave</button></div>`}
   else if(NET.mode==='client'){h=`<h2>Playing online</h2><p>Table ${esc(NET.code)} · you are ${esc(NM[0])}.</p><div class="row"><button class="ps" data-l="leave">Leave table</button><button class="ps" data-l="close">Back to game</button></div>`}
-  else if(NET.mode==='host'){h=`<h2>Hosting table ${esc(NET.code)}</h2>${seatsHtml(NET.seats,0,false)}<p>Friends who leave are replaced by bots.</p><div class="row"><button class="ps" data-l="leave">End online game</button><button class="ps" data-l="close">Back to game</button></div>`}
+  else if(NET.mode==='host'){h=`<h2>Hosting table ${esc(NET.code)}</h2>${seatsHtml(NET.seats,0,false,true)}<p>Friends who leave are replaced by bots, and get their seat back if they open the link again.</p><div class="row"><button class="ps" data-l="leave">End online game</button><button class="ps" data-l="close">Back to game</button></div>`}
   else{const jc=new URLSearchParams(location.search).get('join')||'';
     h=`<h2>Play online</h2><p>Play with friends on their own phones or computers. Empty seats are filled with bots.</p>
       <h3>Your name</h3><input id="lobName" maxlength="14" value="${nm}" placeholder="e.g. Jmn" autocomplete="nickname">
@@ -1120,6 +1137,9 @@ $('lob').addEventListener('click',async e=>{const btn=e.target.closest('[data-l]
     if(k==='join'){const n=getName();if(!n)return;const c=($('lobCode').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){lobMsg('The code is 4 letters or numbers.');return}btn.disabled=true;await joinTable(n,c);renderLobby();return}
     if(k==='sit'){netSend({t:'sit',s:+a});return}
     if(k==='start'){hostStart();return}
+    if(k==='mv'&&!NET.started){const i=+a,j=+btn.dataset.l.split(',')[2];if(i>0&&j>0&&i<4&&j<4){[NET.seats[i],NET.seats[j]]=[NET.seats[j],NET.seats[i]];lobbyCast()}return}
+    if(k==='kick'){const i=+a,id=(NET.seats[i]||{}).peer,pe=NET.people[id];if(!pe)return;NET.banned=NET.banned||new Set();NET.banned.add(pe.cid);
+      try{pe.conn.send({t:'kicked'})}catch(err){}const nm=NET.seats[i].name;setTimeout(()=>{try{pe.conn.close()}catch(err){}},300);hostLost(id,true);if(NET.started)log(`${nm} was removed by the host — a bot takes over.`);renderLobby();return}
     if(k==='copy'){const link=location.origin+location.pathname+'?join='+NET.code;try{await navigator.clipboard.writeText(link);lobMsg('Invite link copied.')}catch(err){lobMsg('Copy the link above by hand.')}return}
     if(k==='leave'){NET.mode='left';try{NET.peer&&NET.peer.destroy()}catch(err){}location.href=location.pathname;return}
   }catch(err){btn.disabled=false;const m=String(err&&err.message||err);
@@ -1261,5 +1281,10 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 .top{flex-wrap:wrap;row-gap:4px}.top h1{flex:none;white-space:nowrap}
 .tm small{display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:820px){.top{flex-wrap:wrap}.sc{order:2}}
+</style>
+<style id="hostcss">
+.st .hc{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.st .hc button{min-height:30px;padding:0 8px;font-size:12px}
+.st .hc .kick{background:#c0392b;color:#fff;border-color:#a03024}
 </style>
 </body></html>
