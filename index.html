@@ -806,14 +806,17 @@ function gaidR(){const tr=G.trick;if(!tr.length)return{type:'r',t:G.tn,i:0,p:-1,
 const TURN_MS=10000;let tmrT=0;
 const online=()=>NET.mode==='host'&&NET.started;
 function defOpt(opts){return opts.find(o=>['pass','n','keep','back','no'].includes(o.k)||o.ps)||opts[opts.length-1]}
+// away: when a player's time runs out the computer keeps playing for them until they press "I'm back"
+function goAway(p){if(!online()||CTRL[p]==='bot')return;NET.afk=NET.afk||{};NET.afk[p]=CTRL[p];CTRL[p]='bot';log(`${NM[p]} is away — the computer is playing for them.`);render();castSoon()}
+function comeBack(p){if(!NET.afk||!NET.afk[p])return;CTRL[p]=NET.afk[p];delete NET.afk[p];log(`${NM[p]} is back.`);render();castSoon()}
 function startTmr(p,onOut){clearTimeout(tmrT);if(!online())return;G.tmr={p,end:performance.now()+TURN_MS};render();tmrT=setTimeout(()=>{G.tmr=null;onOut()},TURN_MS)}
 function stopTmr(){clearTimeout(tmrT);tmrT=0;if(G.tmr){G.tmr=null;render()}}
 async function askP(p,title,opts,html='',bar=false){
-  startTmr(p,()=>{if(CTRL[p]==='net'){const R=NET.req;if(R&&R.p===p&&R.kind==='ask'){NET.req=null;R.res(defOpt(R.opts))}}
+  startTmr(p,()=>{const was=CTRL[p];goAway(p);if(was==='net'){const R=NET.req;if(R&&R.p===p&&R.kind==='ask'){NET.req=null;R.res(defOpt(R.opts))}}
     else if(G.panel){const P=G.panel;G.panel=null;pend=null;P.res(defOpt(P.opts))}render()});
   try{return await(CTRL[p]==='net'?netAsk(p,title,opts,html,bar):ask(title,opts,html,bar))}finally{stopTmr()}}
 async function cardP(p){
-  startTmr(p,()=>{if(CTRL[p]==='net'){const R=NET.req;if(R&&R.p===p&&R.kind==='card'){NET.req=null;R.res({c:botCard(p)})}}
+  startTmr(p,()=>{const was=CTRL[p];goAway(p);if(was==='net'){const R=NET.req;if(R&&R.p===p&&R.kind==='card'){NET.req=null;R.res({c:botCard(p)})}}
     else if(G.wait&&!G.gd){const f=G.wait;G.wait=null;pend=null;SEL=null;PRE=null;f(botCard(0))}render()});
   try{return await cardP2(p)}finally{stopTmr()}}
 async function cardP2(p){if(CTRL[p]==='net')return netCard(p);const a=await humanCard();if(a.act)return a;const fire=!!G.fire;G.fire=false;return{c:a,fire}}
@@ -858,6 +861,7 @@ function render(){if(!G)return;playEsnd();
   else if(!P&&G.info&&NET.mode==='client')ui+=`<div class="pn"><div><h2>${G.info.title}</h2>${G.info.html}<p class="wh">Waiting for the host…</p></div></div>`;
   if(G.sumPop&&G.sumPop.id!==closedPop&&!G.gd&&!(P&&!P.bar))ui+=popHtml(G.sumPop,NET.mode==='client'?G.sumPop.html:G.sumPop.h[0]);
   if(G.gd)ui+=`<div class="pn"><div class="gd">${gdHtml()}</div></div>`;
+  if((NET.mode==='host'&&NET.afk&&NET.afk[0])||(NET.mode==='client'&&G.afkMe))ui+=`<div class="afk"><div class="pnb"><h2>You're away</h2><p>Your time ran out, so the computer is playing for you.</p><div class="ops"><button data-afk="1">I'm back</button></div></div></div>`;
   else if(G.gdw&&G.gdw.by!==0)ui+=`<div class="pn"><div class="gd watch"><p class="wtag">${NM[G.gdw.by]} is calling قيد…</p>${gdHtml(gdWatchState(G.gdw)).replace(/ data-g="[^"]*"/g,'').replace(/ tabindex="0" role="button"/g,'')}</div></div>`;
   $('tblIn').innerHTML=h;if($('ui').dataset.h!==ui){$('ui').innerHTML=ui;$('ui').dataset.h=ui}
   let bh=P&&P.bar?`<div class="bt"><b>${P.title}</b>${P.html}</div>${btns}`:'';
@@ -881,6 +885,7 @@ function render(){if(!G)return;playEsnd();
 function renderLog(){$('log').innerHTML=G.log.map(m=>`<li>${m}</li>`).join('');castSoon()}
 
 document.addEventListener('click',e=>{const gd=e.target.closest('[data-g]');if(gd&&G.gd)return gdClick(gd.dataset.g);
+  if(e.target.closest('[data-afk]')){if(NET.mode==='host')comeBack(0);else{netSend({t:'back'});G.afkMe=false;render()}return}
   const sm=e.target.closest('[data-sum]');if(sm&&G.sumPop){if(sm.dataset.sum==='x'){closedPop=G.sumPop.id;if(sumRes)sumRes('x');return render()}if(sm.dataset.sum==='g'&&sumRes&&G.sumPop.gaid){sumRes('g');return}return}
   const ac=e.target.closest('[data-a]');if(ac&&!ac.disabled)return act(ac.dataset.a);
   const b=e.target.closest('[data-o]');if(!b||!G.panel)return;const P=G.panel;G.panel=null;pend=null;P.res(P.opts[+b.dataset.o]);render()});
@@ -1028,7 +1033,7 @@ function hostRecv(conn,m){if(!m||typeof m!=='object')return;const id=conn.peer;
     else lobbyCast();return}
   const who=NET.people[id];if(!who)return;
   if(m.t==='sit'&&!NET.started){const st=+m.s;if(st>=1&&st<=3&&NET.seats[st].kind==='bot'){for(let x=1;x<4;x++)if(NET.seats[x].peer===id)NET.seats[x]={kind:'bot'};NET.seats[st]={kind:'net',peer:id,name:who.name}}lobbyCast();return}
-  if(!NET.started)return;const p=seatOfPeer(id);if(p==null||CTRL[p]!=='net')return;
+  if(!NET.started)return;const p=seatOfPeer(id);if(p!=null&&m.t==='back'){comeBack(p);return}if(p==null||CTRL[p]!=='net')return;
   if(m.t==='chat'){chatPost(p,String(m.text||''));return}
   if(m.t==='decl'){if(G&&G.decl&&G.declOpen&&G.declOpen[p]){const d={};for(const v of[20,50,100,400])d[v]=Math.max(0,Math.min(v===20?2:1,(+((m.decl||{})[v])||0)));G.decl[p]=d}return}
   if(m.t==='gdv'){G.gdw=m.gd&&typeof m.gd==='object'?{by:p,step:+m.gd.step||0,type:String(m.gd.type||'').slice(0,1),t:+m.gd.t,i:+m.gd.i}:null;render();return}
@@ -1039,6 +1044,7 @@ function hostRecv(conn,m){if(!m||typeof m!=='object')return;const id=conn.peer;
   if(m.t==='act'&&m.act==='siwa'&&!G.trick.length){NET.req=null;R.res({act:'siwa'});return}
   if(m.t==='gaid'){const g=gaidFrom(m.type,+m.tk,+m.i,+m.ei);if(g&&(g.type==='r'||team(g.p)!==team(p))){NET.req=null;G.gdw=null;R.res({act:'gaid',g})}}}
 function hostLost(id,kicked){if(!NET.people[id])return;const cid=NET.people[id].cid;delete NET.people[id];const p=seatOfPeer(id);
+  if(p!=null&&NET.afk&&NET.afk[p]){delete NET.afk[p]}
   if(p!=null&&NET.started&&!kicked&&cid){NET.gone=NET.gone||{};NET.gone[cid]=p}
   if(p!=null){NET.seats[p]={kind:'bot'};
     if(NET.started&&CTRL[p]==='net'){CTRL[p]='bot';log(`${NM[p]} left the table — a bot takes over the seat.`);
@@ -1048,12 +1054,13 @@ function send(p,m){const pe=NET.people[(NET.seats[p]||{}).peer];if(pe&&pe.conn.o
 function netAsk(p,title,opts,html,bar){return new Promise((res,rej)=>{pend={rej};const id=++NET.reqId;
   NET.req={id,p,kind:'ask',opts,res,title,html,bar,ropts:opts.map(o=>({l:o.l,ps:!!(o.ps||o.k==='pass')}))};render()})}
 function netCard(p){return new Promise((res,rej)=>{pend={rej};const id=++NET.reqId;NET.req={id,p,kind:'card',legal:legal(p),res};render()})}
-let castT=0;
-function castSoon(){if(NET.mode!=='host'||!NET.started||castT)return;castT=setTimeout(()=>{castT=0;for(let p=1;p<4;p++)if(CTRL[p]==='net')send(p,{t:'st',s:snap(p)})},40)}
+let castT=0,dsh=null,dshT=0;
+function dealSound(){if(!dsh)dsh=loopClip('shuffle');clearTimeout(dshT);dshT=setTimeout(()=>{if(dsh){dsh.stop();dsh=null}},900)}
+function castSoon(){if(NET.mode!=='host'||!NET.started||castT)return;castT=setTimeout(()=>{castT=0;for(let p=1;p<4;p++)if(CTRL[p]==='net'||(NET.afk&&NET.afk[p]))send(p,{t:'st',s:snap(p)})},40)}
 function snap(s){const now=performance.now(),R=NET.req&&NET.req.p===s?NET.req:null,P=G.panel,ba={};
   for(const k in G.bub||{})if(G.bub[k])ba[k]=Math.round(now-((G.bubT||{})[k]||now));
   return{seat:s,names:NM.slice(),H:G.H[s]||[],n:G.H.map(h=>h.length),up:G.up||null,showDeck:!!G.showDeck,trick:G.trick||[],bub:G.bub||{},bubA:ba,
-    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,showJ:G.showJ||null,proofs:G.proofs||[],esnd:G.esnd||null,tmr:G.tmr?{p:G.tmr.p,rem:Math.round(G.tmr.end-performance.now())}:null,sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
+    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,showJ:G.showJ||null,proofs:G.proofs||[],esnd:G.esnd||null,tmr:G.tmr?{p:G.tmr.p,rem:Math.round(G.tmr.end-performance.now())}:null,afk:!!(NET.afk&&NET.afk[s]),sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
     hist:G.hist||[],tn:G.tn||0,log:(G.log||[]).slice(0,14),gdw:G.gd?{by:0,step:G.gd.step,type:G.gd.type||'',t:G.gd.t,i:G.gd.i}:(G.gdw||null),declOpen:!!(G.declOpen&&G.declOpen[s]),info:P&&!P.bar?{title:P.title,html:P.html}:null,
     req:R?(R.kind==='card'?{id:R.id,kind:'card'}:{id:R.id,kind:'ask',title:R.title,opts:R.ropts,html:R.html,bar:R.bar}):null}}
 function hostStart(){NET.started=true;NET.mode='host';
@@ -1089,6 +1096,7 @@ function clientWait(id){return a=>{G.cardDone=id;
   netSend({t:'play',id,c:{r:a.r,s:a.s},fire:!!G.fire});G.fire=false}}
 function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s)%4,tv=a=>[a[s%2],a[(s+1)%2]];
   const prev=(G.trick||[]).slice(),prevPts=[...document.querySelectorAll('#tblIn .ctr .tc')].map(rc),prevDecl=G.decl;
+  const prevN=(G.H||[]).map(h=>h.length),prevKeys=new Set(((G.H||[])[0]||[]).filter(Boolean).map(ck));
   for(let v=0;v<4;v++)NM[v]=cleanName(S.names[A(v)])||BOTNM[v];
   const bub={},bubT={},now=performance.now();for(const k in S.bub)if(S.bub[k]){bub[R(+k)]=S.bub[k];bubT[R(+k)]=now-((S.bubA||{})[k]||0)}
   for(const k in bub)if(bub[k]!==(G.bub||{})[k]&&now-bubT[k]<800)speak(+k,bub[k]);
@@ -1104,8 +1112,16 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
       opts:rq.opts.map((o,i)=>({l:o.l,ps:o.ps,i,k:o.ps?'pass':'x'})),res:o=>{G.answered=rq.id;netSend({t:'ans',id:rq.id,i:o.i})}}}
   else if(G.panel&&G.panel.id)G.panel=null;
   if(rq&&rq.kind==='card'){if(G.cardDone!==rq.id&&!G.gd){const had=!!G.wait;G.wait=clientWait(rq.id);if(!had)setTimeout(tryPre,0)}}else G.wait=null;
+  G.afkMe=!!S.afk;
   render();renderLog();
   if(RM)return;
+  // cards being dealt: fly them from the deck like the host sees it
+  if(prevN.length===4&&!G.trick.length){const dk=q('#tblIn .dk')||q('#tblIn .ctr');const from=dk?rc(dk):null;let any=false;
+    if(from){for(let v=1;v<4;v++){const k=G.H[v].length-prevN[v];if(k>0&&k<=5){any=true;for(let i=0;i<k;i++)fly(BACK,from,seatPt(v),{delay:i*90,r0:-6,r1:Math.random()*24-12,s1:.6})}}
+      const fresh=G.H[0].filter(c=>!prevKeys.has(ck(c)));
+      if(fresh.length&&fresh.length<=5){any=true;G.hide=new Set(fresh.map(ck));render();
+        fresh.forEach((c,i)=>{const el=q(`#hand [data-k="${ck(c)}"]`);if(!el)return;fly(BACK,from,rc(el),{delay:i*110,r0:-8,dur:440}).then(()=>reveal(q(`#hand [data-k="${ck(c)}"]`),c,false))})}}
+    if(any)dealSound()}
   // a new card hit the table
   if(G.trick.length>prev.length&&prev.every((x,i)=>G.trick[i]&&same(x.c,G.trick[i].c)))
     for(const x of G.trick.slice(prev.length)){const el=q(`#tblIn .ctr .tc[data-p="${x.p}"]`);if(!el)continue;
@@ -1297,5 +1313,12 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 body.pat .tbl::before{display:none}
 body.pat .nm{background:rgba(20,10,10,.78);color:#f2c65a;border-radius:999px;padding:1px 10px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 body.pat .tbl{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 50px rgba(0,0,0,.35),0 16px 0 #1a0d06,0 18px 0 #0e0603,0 50px 60px rgba(0,0,0,.5)!important}
+</style>
+<style id="afkcss">
+#ui:has(.afk){z-index:61}
+.afk{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:12px}
+.afk .pnb{background:var(--panel);color:var(--ink);border-radius:16px;padding:16px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45);border-top:4px solid var(--gold)}
+.afk h2{font:700 22px 'Reem Kufi',sans-serif;margin:0 0 6px}.afk p{margin:0 0 12px;color:var(--mut)}
+.afk .ops{display:flex}.afk .ops button{flex:1;font:700 18px Inter,sans-serif;min-height:46px}
 </style>
 </body></html>
