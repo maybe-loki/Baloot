@@ -948,14 +948,19 @@ $('snd').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('ba
       `<pattern id='bd' width='28' height='28' patternUnits='userSpaceOnUse'><rect width='28' height='28' fill='#6b3a1c'/><path d='M0 28 14 8 28 28Z' fill='#e2b56b'/><path d='M7 28 14 18 21 28Z' fill='#6b3a1c'/></pattern>`,'#2b1408',
       `<pattern id='f' width='44' height='76' patternUnits='userSpaceOnUse'><rect width='44' height='76' fill='#d08a3e'/><rect y='0' width='44' height='10' fill='#8f4a1f'/><path d='M0 30 11 14 22 30 33 14 44 30Z' fill='#f3d199'/><path d='M0 30 11 22 22 30 33 22 44 30Z' fill='#b85c2a'/>
        <rect y='44' width='44' height='4' fill='#2b1408'/><rect y='54' width='44' height='12' fill='#e2b56b'/><path d='M11 60 15 56 19 60 15 64Z M33 60 37 56 41 60 37 64Z' fill='#8f4a1f'/></pattern>`,'#2b1408')},
-    felt:{name:'Green felt',edge:'#a07a2a',svg:frame(
-      `<pattern id='bd' width='16' height='16' patternUnits='userSpaceOnUse'><rect width='16' height='16' fill='#7a5620'/><path d='M0 16 16 0' stroke='#d9b25a' stroke-width='4'/></pattern>`,'#2c1d08',
-      `<radialGradient id='f'><stop offset='0' stop-color='#2f8a4e'/><stop offset='1' stop-color='#145a2e'/></radialGradient>`,'#0b2a15')}};
-  const sel=$('look');sel.innerHTML='<option value="classic">Classic table</option>'+Object.entries(RUGS).map(([k,r])=>`<option value="${k}">Rug: ${r.name}</option>`).join('');
-  let look='sadu';try{look=localStorage.getItem('balootLook')||'sadu'}catch(e){}
-  if(look==='rug')look='sadu';if(look!=='classic'&&!RUGS[look])look='sadu';
-  const applyLook=()=>{const r=RUGS[look];document.body.classList.toggle('rug',!!r);sel.value=look;
-    if(r){document.documentElement.style.setProperty('--rugimg',`url("data:image/svg+xml,${encodeURIComponent(r.svg)}")`);document.documentElement.style.setProperty('--rugedge',r.edge)}};
+  };
+  // plain felts and the original maroon; the patterned rugs above are laid onto the same classic table
+  const PLAIN={original:{name:'Original',bg:'radial-gradient(ellipse at 50% 62%,#b02750,#7a1232 50%,#4c0a1d)',edge:'#3a0812'},
+    blue:{name:'Blue',bg:'radial-gradient(ellipse at 50% 62%,#2f68b8,#1b4285 50%,#0d2452)',edge:'#0a1830'},
+    green:{name:'Green',bg:'radial-gradient(ellipse at 50% 62%,#33925a,#1c6a3c 50%,#0c3b20)',edge:'#0b2414'},
+    black:{name:'Black',bg:'radial-gradient(ellipse at 50% 62%,#3c3c42,#202024 50%,#0b0b0d)',edge:'#050506'}};
+  const PAT={sadu:'#4a2410',najdi:'#1a1514',indigo:'#141d3a',desert:'#3a1d0b'};
+  const sel=$('look');sel.innerHTML=Object.entries(PLAIN).map(([k,r])=>`<option value="${k}">Table: ${r.name}</option>`).join('')+Object.entries(RUGS).map(([k,r])=>`<option value="${k}">Rug: ${r.name}</option>`).join('');
+  let look='original';try{look=localStorage.getItem('balootLook')||'original'}catch(e){}
+  if(look==='classic')look='original';if(look==='felt')look='green';if(look==='rug')look='sadu';if(!PLAIN[look]&&!RUGS[look])look='original';
+  const applyLook=()=>{const r=RUGS[look],pl=PLAIN[look],d=document.documentElement.style;document.body.classList.remove('rug');document.body.classList.toggle('pat',!!r);sel.value=look;
+    if(r){d.setProperty('--surf',`url("data:image/svg+xml,${encodeURIComponent(r.svg)}") center/100% 100% no-repeat`);d.setProperty('--surfEdge',PAT[look]||r.edge)}
+    else{d.setProperty('--surf',pl.bg);d.setProperty('--surfEdge',pl.edge)}};
   applyLook();
   sel.addEventListener('change',()=>{look=sel.value;try{localStorage.setItem('balootLook',look)}catch(e){}applyLook();render()})}
 // ---- chat ----
@@ -1286,5 +1291,11 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 .st .hc{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 .st .hc button{min-height:30px;padding:0 8px;font-size:12px}
 .st .hc .kick{background:#c0392b;color:#fff;border-color:#a03024}
+</style>
+<style id="surfcss">
+.tbl{background:var(--surf,radial-gradient(ellipse at 50% 62%,#b02750,#7a1232 50%,#4c0a1d))!important;border-color:var(--surfEdge,#3a0812)!important}
+body.pat .tbl::before{display:none}
+body.pat .nm{background:rgba(20,10,10,.78);color:#f2c65a;border-radius:999px;padding:1px 10px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+body.pat .tbl{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 50px rgba(0,0,0,.35),0 16px 0 #1a0d06,0 18px 0 #0e0603,0 50px 60px rgba(0,0,0,.5)!important}
 </style>
 </body></html>
