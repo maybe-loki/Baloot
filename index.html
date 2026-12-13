@@ -442,9 +442,15 @@ function impact(pt){if(RM)return;
   const ring=mk('ring');ring.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.95},{transform:'translate(-50%,-50%) scale(2.8)',opacity:0}],{duration:520,easing:'ease-out'}).finished.then(()=>ring.remove());
   for(let i=0;i<9;i++){const f=mk('spark','🔥'),a=i/9*Math.PI*2+Math.random()*.5,d=70+Math.random()*60;
     f.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1.1)`,opacity:0}],{duration:600+Math.random()*200,easing:'cubic-bezier(.2,.8,.4,1)'}).finished.then(()=>f.remove())}}
-async function collect(w){
+// after a trick the cards wait on the table: a player on the winning team taps the table to take them to their own side;
+// if nobody taps within 10 seconds the winner's partner takes them (tricks won by two bots are taken right away)
+const TAKE_MS=10000;
+function waitTake(w){const seats=[w,part(w)].filter(p=>HUM(p));if(!seats.length)return wait(900).then(()=>part(w));
+  return new Promise((res,rej)=>{let done=false;const fin=p=>{if(done)return;done=true;G.take=null;render();res(p)};
+    G.take={seats,res:fin};render();wait(TAKE_MS).then(()=>fin(part(w)),e=>{G.take=null;rej(e)})})}
+async function collect(w,cp=part(w)){
   const els=[...document.querySelectorAll('#tblIn .ctr .tc')],pts=els.map(rc),tr=G.trick.slice(),hs=tr.map(x=>cardH(x.c));
-  G.trick=[];G.win=w;render();const cp=part(w),to=cp===0?rc(q('#tblIn .seat.p0 .nm')):seatPt(cp);
+  G.trick=[];G.win=w;G.taker=cp;render();const to=cp===0?rc(q('#tblIn .seat.p0 .nm')):seatPt(cp);
   await Promise.all(pts.map((f,i)=>{const r=ROT[tr[i].p]+tr[i].j;return fly(hs[i],f,to,{delay:i*50,dur:520,s1:.35,r0:r,r1:ROT[cp]+r/4,fade:true})}))}
 
 function hokScore(cs_,s){let h=0,n=0;for(const c of cs_){if(c.s===s){n++;h+={J:3.5,'9':2.5,A:1.5,'10':1}[c.r]||.6}else if(c.r==='A')h+=1;else if(c.r==='10'&&cs_.some(d=>d.s===c.s&&d.r==='A'))h+=.5}return n>=3?h:h-2}
@@ -523,7 +529,7 @@ async function playHand(){
     G.abnat[team(w)]+=pts;G.tricks[team(w)]++;G.turn=-1;
     G.hist.push({t,cards:G.trick.slice(),w});
     G.win=w;render();
-    await wait(900);await collect(w);await wait(150);
+    const tk=await waitTake(w);await collect(w,tk);await wait(150);
     if(t===0)resolveProj();
     G.bub={};G.win=null;lead=w;
   }
@@ -844,7 +850,9 @@ function sizeHand(){const hd=$('hand');if(!hd)return;const n=hd.children.length,
   const cw=Math.max(40,Math.min(W/5.6,innerHeight*.12,150)),m=n>1?Math.max(-.35*cw,Math.min(.15*cw,(W-n*cw)/(n-1))):0;
   hd.style.setProperty('--hcw',cw.toFixed(1)+'px');hd.style.setProperty('--hm',m.toFixed(1)+'px')}
 addEventListener('resize',()=>{if(G)sizeHand()});
-function render(){if(!G)return;playEsnd();
+function canTakeMe(){return NET.mode==='client'?!!G.canTake:!!(G.take&&G.take.seats.includes(0))}
+function tapTake(){if(!canTakeMe())return false;if(NET.mode==='client'){G.canTake=false;netSend({t:'take'});render()}else G.take.res(0);return true}
+function render(){if(!G)return;document.body.classList.toggle('cantake',canTakeMe());playEsnd();
   for(const i of[0,1]){$('s'+i).textContent=G.score[i];{const el=$('l'+i),nm=(i?'لهم':'لنا')+' — '+NM[i]+' و'+NM[i+2];if(el.dataset.t!==nm){el.dataset.t=nm;el.dir='rtl';el.title=nm;el.innerHTML=`${i?'لهم':'لنا'} — <bdi>${esc(NM[i])}</bdi> و<bdi>${esc(NM[i+2])}</bdi>`}}$('b'+i).style.width=Math.min(100,G.score[i]/152*100)+'%'}
   const ct=G.ct;
   $('ctr').innerHTML=ct?`Contract: <b>${CN(ct)}</b> · ${NM[ct.buyer]}${G.mult!==1?` · <b>${G.mult==='g'?'قهوة':'×'+G.mult}</b>`:''}`:G.phase==='bid'?'Bidding…':'Contract: —';
@@ -909,6 +917,7 @@ function tryPre(){if(!PRE||!G.wait)return;const k=PRE,c=G.H[0].find(x=>ck(x)===k
 async function playFromHand(el,fromDrag){if(!G.wait||!el.classList.contains('ok'))return false;const f=G.wait,c=G.H[0][+el.dataset.i];G.wait=null;pend=null;SEL=null;
   if(!RM&&!fromDrag){el.style.transition='none';await el.animate([{transform:getComputedStyle(el).transform==='none'?'translateY(0)':getComputedStyle(el).transform},{transform:'translateY(-24px)',offset:.45},{transform:'translateY(-52px) scale(1.05)'}],{duration:300*speed,easing:'cubic-bezier(.25,.8,.3,1)',fill:'forwards'}).finished.catch(()=>{})}
   G.pickFrom=rc(el);f(c);return true}
+document.addEventListener('pointerdown',e=>{if(!canTakeMe())return;if(!e.target.closest('.stage')||e.target.closest('button,select,input,.pn,.sumpop,.afk,.gd,.talk'))return;tapTake()});
 $('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('.cd');if(!el||e.button>0)return;
   const cards=[...$('hand').children],from=cards.indexOf(el);DRAG=null;
   const st={el,cards,from,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,to:from,cx:cards.map(x=>{const r=x.getBoundingClientRect();return r.left+r.width/2})};
@@ -1033,7 +1042,8 @@ function hostRecv(conn,m){if(!m||typeof m!=='object')return;const id=conn.peer;
     else lobbyCast();return}
   const who=NET.people[id];if(!who)return;
   if(m.t==='sit'&&!NET.started){const st=+m.s;if(st>=1&&st<=3&&NET.seats[st].kind==='bot'){for(let x=1;x<4;x++)if(NET.seats[x].peer===id)NET.seats[x]={kind:'bot'};NET.seats[st]={kind:'net',peer:id,name:who.name}}lobbyCast();return}
-  if(!NET.started)return;const p=seatOfPeer(id);if(p!=null&&m.t==='back'){comeBack(p);return}if(p==null||CTRL[p]!=='net')return;
+  if(!NET.started)return;const p=seatOfPeer(id);if(p!=null&&m.t==='back'){comeBack(p);return}
+  if(p!=null&&m.t==='take'){if(G.take&&G.take.seats.includes(p))G.take.res(p);return}if(p==null||CTRL[p]!=='net')return;
   if(m.t==='chat'){chatPost(p,String(m.text||''));return}
   if(m.t==='decl'){if(G&&G.decl&&G.declOpen&&G.declOpen[p]){const d={};for(const v of[20,50,100,400])d[v]=Math.max(0,Math.min(v===20?2:1,(+((m.decl||{})[v])||0)));G.decl[p]=d}return}
   if(m.t==='gdv'){G.gdw=m.gd&&typeof m.gd==='object'?{by:p,step:+m.gd.step||0,type:String(m.gd.type||'').slice(0,1),t:+m.gd.t,i:+m.gd.i}:null;render();return}
@@ -1060,7 +1070,7 @@ function castSoon(){if(NET.mode!=='host'||!NET.started||castT)return;castT=setTi
 function snap(s){const now=performance.now(),R=NET.req&&NET.req.p===s?NET.req:null,P=G.panel,ba={};
   for(const k in G.bub||{})if(G.bub[k])ba[k]=Math.round(now-((G.bubT||{})[k]||now));
   return{seat:s,names:NM.slice(),H:G.H[s]||[],n:G.H.map(h=>h.length),up:G.up||null,showDeck:!!G.showDeck,trick:G.trick||[],bub:G.bub||{},bubA:ba,
-    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,showJ:G.showJ||null,proofs:G.proofs||[],esnd:G.esnd||null,tmr:G.tmr?{p:G.tmr.p,rem:Math.round(G.tmr.end-performance.now())}:null,afk:!!(NET.afk&&NET.afk[s]),sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
+    dealer:G.dealer,turn:G.turn??-1,win:G.win??null,ct:G.ct||null,mult:G.mult||1,score:G.score,tricks:G.tricks,abnat:G.abnat,phase:G.phase||'',show:G.show||null,showJ:G.showJ||null,proofs:G.proofs||[],esnd:G.esnd||null,take:!!(G.take&&G.take.seats.includes(s)),taker:G.taker??null,tmr:G.tmr?{p:G.tmr.p,rem:Math.round(G.tmr.end-performance.now())}:null,afk:!!(NET.afk&&NET.afk[s]),sumPop:G.sumPop?{id:G.sumPop.id,title:G.sumPop.title,gaid:false,html:G.sumPop.h[team(s)]}:null,
     hist:G.hist||[],tn:G.tn||0,log:(G.log||[]).slice(0,14),gdw:G.gd?{by:0,step:G.gd.step,type:G.gd.type||'',t:G.gd.t,i:G.gd.i}:(G.gdw||null),declOpen:!!(G.declOpen&&G.declOpen[s]),info:P&&!P.bar?{title:P.title,html:P.html}:null,
     req:R?(R.kind==='card'?{id:R.id,kind:'card'}:{id:R.id,kind:'ask',title:R.title,opts:R.ropts,html:R.html,bar:R.bar}):null}}
 function hostStart(){NET.started=true;NET.mode='host';
@@ -1101,7 +1111,7 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   const bub={},bubT={},now=performance.now();for(const k in S.bub)if(S.bub[k]){bub[R(+k)]=S.bub[k];bubT[R(+k)]=now-((S.bubA||{})[k]||0)}
   for(const k in bub)if(bub[k]!==(G.bub||{})[k]&&now-bubT[k]<800)speak(+k,bub[k]);
   Object.assign(G,{score:tv(S.score),tricks:tv(S.tricks),abnat:tv(S.abnat),dealer:R(S.dealer),turn:S.turn>=0?R(S.turn):-1,win:S.win!=null?R(S.win):null,
-    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,showJ:S.showJ||null,tmr:S.tmr?{p:R(S.tmr.p),end:performance.now()+S.tmr.rem}:null,esnd:S.esnd||null,sumPop:S.sumPop||null,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
+    ct:S.ct?{...S.ct,buyer:R(S.ct.buyer)}:null,mult:S.mult,phase:S.phase,up:S.up,showDeck:S.showDeck,show:S.show,showJ:S.showJ||null,canTake:!!S.take,taker:S.taker!=null?R(S.taker):null,tmr:S.tmr?{p:R(S.tmr.p),end:performance.now()+S.tmr.rem}:null,esnd:S.esnd||null,sumPop:S.sumPop||null,proofs:(S.proofs||[]).map(x=>({p:R(x.p),cards:x.cards})),
     H:[0,1,2,3].map(v=>v===0?S.H:Array(S.n[A(v)]).fill(0)),trick:S.trick.map(x=>({...x,p:R(x.p)})),bub,bubT,
     hist:S.hist.map(h=>({t:h.t,w:R(h.w),cards:h.cards.map(x=>({...x,p:R(x.p)}))})),tn:S.tn,log:S.log,info:S.info,declOpen:[S.declOpen],
     gdw:S.gdw&&S.gdw.by!==s?{...S.gdw,by:R(S.gdw.by)}:null});
@@ -1128,7 +1138,7 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
       const from=x.p===0?(G.pickFrom||seatPt(0)):rc(q(`#tblIn .seat.p${x.p} .nm`)),r=ROT[x.p]+x.j;el.style.visibility='hidden';
       fly(cardH(x.c),from,rc(el),x.sl?{slam:1,dur:520,r0:ROT[x.p],r1:r}:{dur:380,s0:x.p===0?1:.55,r0:ROT[x.p],r1:r}).then(()=>{if(el.isConnected)el.style.visibility='';sfx(x.sl?'slam':'play');if(x.sl)impact(rc(el))})}
   // a trick was swept to the winner's partner
-  if(prev.length&&!G.trick.length&&G.win!=null&&prevPts.length===prev.length){const cp=part(G.win),to=cp===0?rc(q('#tblIn .seat.p0 .nm')):seatPt(cp);
+  if(prev.length&&!G.trick.length&&G.win!=null&&prevPts.length===prev.length){const cp=G.taker!=null?G.taker:part(G.win),to=cp===0?rc(q('#tblIn .seat.p0 .nm')):seatPt(cp);
     prev.forEach((x,i)=>fly(cardH(x.c),prevPts[i],to,{delay:i*50,dur:480,s1:.35,r0:ROT[x.p]+x.j,r1:ROT[cp],fade:true}))}}
 // ----- lobby screen -----
 function seatsHtml(seats,mine,canSit,host){return `<div class="seats">${seats.map((x,i)=>`<div class="st${mine===i?' me':''}"><div><b>${x.kind==='bot'?'Bot':esc(x.name)}${mine===i?' (you)':''}</b><small>${SEATN[i]} · team ${i%2?'B':'A'}</small></div>${canSit&&x.kind==='bot'&&i>0?`<button data-l="sit,${i}">Sit here</button>`:''}${host&&i>0?`<div class="hc">${!NET.started?[1,2,3].filter(j=>j!==i).map(j=>`<button class="ps" data-l="mv,${i},${j}" title="Swap with ${SEATN[j]}">↔ ${SEATN[j].split(' · ')[0].replace("Host's partner",'Partner')}</button>`).join(''):''}${x.kind==='net'?`<button class="kick" data-l="kick,${i}">Kick</button>`:''}</div>`:''}</div>`).join('')}</div>`}
@@ -1320,5 +1330,11 @@ body.pat .tbl{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 50px rgba(0,0,0,.
 .afk .pnb{background:var(--panel);color:var(--ink);border-radius:16px;padding:16px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45);border-top:4px solid var(--gold)}
 .afk h2{font:700 22px 'Reem Kufi',sans-serif;margin:0 0 6px}.afk p{margin:0 0 12px;color:var(--mut)}
 .afk .ops{display:flex}.afk .ops button{flex:1;font:700 18px Inter,sans-serif;min-height:46px}
+</style>
+<style id="takecss">
+body.cantake .stage{cursor:pointer}
+body.cantake .stage::after{content:'Tap the table to take the cards';position:absolute;left:50%;bottom:10px;translate:-50% 0;z-index:30;pointer-events:none;
+ background:rgba(20,10,10,.82);color:#f2c65a;font:600 13px Inter,sans-serif;padding:5px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:takePulse 1.4s ease-in-out infinite}
+@keyframes takePulse{50%{opacity:.6}}
 </style>
 </body></html>
