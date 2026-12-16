@@ -472,19 +472,22 @@ async function fly(html,from,to,o={}){
   const node=tempFX('fx-flight','<i class="fx-shade"></i><div class="fx-face">'+html+'</div>');
   const face=node.lastElementChild,shadow=node.firstElementChild;
   if(o.z!=null)node.style.zIndex=o.z;
+  if(o.playKey)node.dataset.playKey=o.playKey;
   const frames=[],shades=[];
   try{
     for(let i=0;i<=24;i++){
       const t=i/24;
-      let p=outFX(t),h=arcFX(p),x,y,w,angle,tilt,alpha=1,turn=0;
-      if(o.stack){
-        const g=glideFX(Math.min(1,t/.38)),s=glideFX(Math.max(0,(t-.42)/.58)),mid=o.stack;
-        x=mixFX(mixFX(from.x,mid.x,g),to.x,s);
-        y=mixFX(mixFX(from.y,mid.y,g),to.y,s)-arcFX(s)*12;
-        angle=mixFX(mixFX(a,shortFX(a,0),g),shortFX(shortFX(a,0),b),s);
-        w=mixFX(mixFX(w0,mid.w,g),w1,s);
-        tilt=x1;h=.36*arcFX(g)+.5*arcFX(s);
-        alpha=1-glideFX(Math.max(0,(t-.68)/.32));
+      let p=outFX(t),h=arcFX(p),x,y,w,angle,tilt,alpha=1;
+      if(o.sweep){
+        // Stay on the table plane and follow a shallow, individual curve.
+        p=glideFX(t);h=arcFX(p);
+        x=from.x+dx*p-dy/dist*o.sweep.bend*h;
+        y=from.y+dy*p+dx/dist*o.sweep.bend*h;
+        angle=mixFX(a,b,p)+o.sweep.twist*h;
+        tilt=mixFX(x0,x1,p);
+        w=mixFX(w0,w1,glideFX(Math.max(0,(t-.19)/.81)));
+        alpha=1-glideFX(Math.max(0,(t-.72)/.28));
+        h*=.16;
       }else if(o.slam){
         const lift=outFX(Math.min(1,t/.58)),drop=Math.max(0,(t-.58)/.42)**2.7;
         p=.74*lift+.26*drop;h=lift*(1-drop);
@@ -505,13 +508,10 @@ async function fly(html,from,to,o={}){
         w=mixFX(w0,w1,p)*(1+.105*h+.037*pop);
         tilt=mixFX(x0,x1,p)*(1-.62*h);
         if(o.fade)alpha=1-glideFX(Math.max(0,(t-.56)/.44));
-        if(o.back)turn=180*(1-glideFX(Math.min(1,t/.56)));
       }
-      frames.push({offset:t,opacity:alpha,transform:frameFX(m,x,y,w,tilt,angle,turn)});
+      frames.push({offset:t,opacity:alpha,transform:frameFX(m,x,y,w,tilt,angle)});
       shades.push({offset:t,opacity:alpha*(.31-.18*h),transform:frameFX(m,x,y+3+h*m.base*.35,w*(.96+.08*h),x1,angle)});
     }
-    if(o.back){face.insertAdjacentHTML('beforeend',BACK);const [fe,be]=face.children,sw=(x,y)=>[{opacity:x},{opacity:x,offset:.28},{opacity:y,offset:.2801},{opacity:y}];
-      motion(fe,sw(0,1),dur,delay,'linear','both');motion(be,sw(1,0),dur,delay,'linear','both')}
     const ok=await motionPair(face,frames,shadow,shades,dur,delay,o.ease);
     if(ok&&o.hold)o.hold.push(node);
     return ok;
@@ -537,7 +537,6 @@ async function flipFX(sel,c,dur,center=false){
       return {transform:frameFX(m,pt.x,pt.y-lift*h,pt.w*(1+h*(center ? .23 : .065)),
         pt.tilt*(1-h),center?-5*h:0,180*(1-glideFX(t)))};
     });
-    // show the back until the card is edge-on, then the face (don't rely on backface-visibility)
     const [faceEl,backEl]=node.firstElementChild.children;
     const sw=(a,b)=>[{opacity:a},{opacity:a,offset:.5},{opacity:b,offset:.5001},{opacity:b}];
     motion(faceEl,sw(0,1),dur,0,'linear','both');motion(backEl,sw(1,0),dur,0,'linear','both');
@@ -657,7 +656,7 @@ async function playMotion(x,from,remote=false){
   let landed=false;
   try{
     landed=await fly(cardH(x.c),from,target,{slam:x.sl,dur:x.sl?(remote?520:from.woundUp?470:560):(remote?380:420),
-      r0:from.rot??(x.p?ROT[x.p]*.17:0),r1:ROT[x.p]+x.j,back:x.p!==0,
+      r0:from.rot??(x.p?ROT[x.p]*.17:0),r1:ROT[x.p]+x.j,playKey:ck(x.c),
       side:x.p===1||x.p===2?-1:1});
   }finally{release()}
   const live=q(sel);
@@ -693,15 +692,62 @@ function impact(pt){
   Promise.all(jobs).finally(()=>removeFX(burst));
 }
 async function sweepFX(tr,pts,cp,remote=false){
-  if(RM||!tr.length)return;
-  const mid=spot(q('#tblIn .ctr'),true,planeFX().base);
-  const end=cp===0?spot(q('#tblIn .seat.p0 .nm'),true,planeFX().base*.42):seatPt(cp);
-  // One timeline for the whole trick. Keep a sliver of each edge visible.
-  await Promise.all(pts.map((pt,i)=>{
-    const x=tr[i];if(!x)return;
-    const step=(i-(tr.length-1)/2)*mid.w*.025;
-    return fly(cardH(x.c),pt,end,{dur:(remote?480:520)+(tr.length-1)*50,z:i,
-      stack:{...mid,x:mid.x+step,y:mid.y-step},r0:ROT[x.p]+x.j,r1:0,fade:true});
+  if(RM||ABORT||!tr.length||!pts.length)return;
+  const m=planeFX(),epoch=fxState.epoch;
+  const end=cp===0?spot(q('#tblIn .seat.p0 .nm'),true,m.base*.42):seatPt(cp);
+  // Keep the original total time: 670 ms locally, 630 ms for a remote trick.
+  const total=(remote?480:520)+(tr.length-1)*50;
+  const cards=tr.map((x,i)=>({x,pt:pts[i],z:i,r:ROT[x.p]+x.j})).filter(v=>v.pt);
+  const random=(lo,hi)=>lo+(hi-lo)*Math.random();
+  const turnMs=174;
+  let last=0;
+  shuffle(cards.slice()).forEach((v,i)=>{
+    if(i)last+=random(42,61);
+    v.delay=last;
+  });
+
+  // A fast snapshot can overtake the last play. Retire only that trick's
+  // incoming copies before drawing the four stationary, two-sided cards.
+  for(const node of fxState.nodes){
+    if(!node.dataset.playKey||!cards.some(v=>ck(v.x.c)===node.dataset.playKey))continue;
+    for(const a of node.getAnimations({subtree:true}))a.cancel();
+    removeFX(node);
+  }
+  const copies=[];
+  try{
+    const flipped=await Promise.all(cards.map(async({x,pt,z,r,delay})=>{
+      const node=tempFX('fx-flight','<i class="fx-shade"></i><div class="fx-face">'+cardH(x.c)+BACK+'</div>');
+      copies.push(node);node.style.zIndex=z;
+      const face=node.lastElementChild,shadow=node.firstElementChild;
+      const frames=[],shades=[],w=pt.w||m.base,tilt=pt.tilt??m.angle;
+      for(let i=0;i<=18;i++){
+        const t=i/18,turn=180*glideFX(t),lift=arcFX(t);
+        frames.push({transform:frameFX(m,pt.x,pt.y,w*(1+.045*lift),tilt,r,turn)});
+        shades.push({transform:frameFX(m,pt.x,pt.y+3+w*.07*lift,w*.96,tilt,r),
+          opacity:.30-.16*lift});
+      }
+      const [fe,be]=face.children,sw=(a,b)=>[{opacity:a},{opacity:a,offset:.5},{opacity:b,offset:.5001},{opacity:b}];
+      motion(fe,sw(1,0),turnMs,delay,'linear','both');motion(be,sw(0,1),turnMs,delay,'linear','both');
+      const ok=await motionPair(face,frames,shadow,shades,turnMs,delay);
+      if(ok)fe.style.display='none';
+      else removeFX(node);
+      return ok;
+    }));
+    if(epoch!==fxState.epoch||ABORT||!flipped.every(Boolean))return;
+  }finally{copies.forEach(removeFX)}
+
+  // Swap to back-only cards in this same paint cycle. The resting backs stay
+  // visible during each start delay, then fan in loosely at the taker's seat.
+  const available=total-turnMs-last;
+  let lag=0;
+  shuffle(cards.slice()).forEach((v,i)=>{
+    if(i)lag+=random(11,23);
+    v.lag=lag;
+  });
+  await Promise.all(cards.map(({pt,z,r,lag})=>{
+    const dest={...end,x:end.x+random(-.32,.32)*end.w,y:end.y+random(-.26,.26)*end.w};
+    return fly(BACK,pt,dest,{z,delay:lag,dur:available-lag,r0:r,r1:random(-25,25),
+      sweep:{bend:random(-.43,.43)*m.base,twist:random(-8,8)}});
   }));
 }
 // after a trick the cards wait on the table: a player on the winning team taps the table to take them to their own side;
