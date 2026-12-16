@@ -27,7 +27,7 @@ h1 span{font-size:.75em;margin-inline-start:8px;opacity:.8}
 .tm{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-width:120px}
 .tm small{color:var(--mut);font-size:13px;display:block}
 .tm b{font-size:24px;font-variant-numeric:tabular-nums}
-.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--mar);transition:width .5s}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--mar)}
 .tm.th .bar i{background:var(--gold)}
 .ctl{display:flex;gap:8px;flex:none}
 #snd{width:118px}#spd{width:142px}#look{width:178px;padding:0 10px;cursor:pointer}#onl{width:96px}
@@ -66,10 +66,8 @@ h1 span{font-size:.75em;margin-inline-start:8px;opacity:.8}
 .chip{font-size:11px;font-weight:700;background:#f8eadb;color:#5a0d22;border-radius:8px;padding:0 6px}
 .backs{display:flex}.backs i{width:calc(var(--cw)*.42);height:calc(var(--cw)*.59);border-radius:3px;background:#fff url(back.jpg?v=2) center/cover;border:1px solid #7a0a12;margin-inline-start:calc(var(--cw)*-.28);box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .backs i:first-child{margin-inline-start:0}
-.bub{position:absolute;top:100%;left:50%;translate:-50% 6px 4px;background:#fffaf0;color:#3a0812;font-weight:700;font-size:13px;padding:3px 10px;border-radius:12px;animation:bub .35s cubic-bezier(.3,1.5,.5,1) both;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:3}
+.bub{position:absolute;top:100%;left:50%;translate:-50% 6px 4px;background:#fffaf0;color:#3a0812;font-weight:700;font-size:13px;padding:3px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:3}
 .p0 .bub{top:auto;bottom:100%;translate:-50% -6px 4px}
-@keyframes bub{from{transform:scale(.4);opacity:0}}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
 .ctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--cw)*3.3);height:calc(var(--ch)*2.4)}
 .ctr .cd{position:absolute}
 .ctr .cd.tc{left:50%;top:50%}
@@ -139,7 +137,7 @@ body.rug .proof.q2{top:calc(20% + 46px)}body.rug .proof.q0{bottom:calc(20% + 46p
 
 <style>
 .hand{display:flex;justify-content:center;padding:16px 4px 6px;min-height:calc(var(--ch) + 30px)}
-.hand .cd{margin-inline-start:calc(var(--cw)*-.12);transition:transform .15s}
+.hand .cd{margin-inline-start:calc(var(--cw)*-.12)}
 .hand .cd:first-child{margin-inline-start:0}
 .hand .cd.ok{cursor:pointer}.hand .cd.ok:hover,.hand .cd.ok:focus-visible{transform:translateY(-12px)}
 .hand.wt .cd:not(.lg){filter:brightness(.88)}
@@ -159,15 +157,14 @@ body.rug .proof.q2{top:calc(20% + 46px)}body.rug .proof.q0{bottom:calc(20% + 46p
 <div class="hint" id="hint"></div>
 <div class="hand" id="hand"></div>
 <style>
-.bids{max-width:600px;margin:6px auto 0;text-align:center;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:12px 14px;animation:pop .2s ease-out}
+.bids{max-width:600px;margin:6px auto 0;text-align:center;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:12px 14px}
 .bids:empty{display:none}
 .bids .bt{margin-bottom:10px}.bids .bt b{font:700 19px 'Reem Kufi',sans-serif}
 .bids .bt p{margin:2px 0 0;color:var(--mut);font-size:15px}
 .ops button:disabled{opacity:.38;cursor:default}
 .ops button.on{background:var(--gold);color:#3a0812}
-.ops.act button.fire{flex:0 0 54px;padding:0;font-size:24px;background:linear-gradient(#5a4a4e,#2e2226);filter:grayscale(.85);transition:filter .2s}
-.ops.act button.fire.lit{filter:none;background:radial-gradient(circle at 50% 70%,#ffd23a,#ff7a00 45%,#c41d00);box-shadow:0 0 18px #ff6a00,0 0 4px #ffd23a inset;animation:flick .5s ease-in-out infinite alternate}
-@keyframes flick{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg);box-shadow:0 0 28px #ff8c00,0 0 6px #fff3 inset}}
+.ops.act button.fire{flex:0 0 54px;padding:0;font-size:24px;background:linear-gradient(#5a4a4e,#2e2226);filter:grayscale(.85)}
+.ops.act button.fire.lit{filter:none;background:radial-gradient(circle at 50% 70%,#ffd23a,#ff7a00 45%,#c41d00);box-shadow:0 0 18px #ff6a00,0 0 4px #ffd23a inset}
 .ops.act button{font:700 19px/1 'Reem Kufi',sans-serif;background:linear-gradient(#9b2245,#6d1029);border:1px solid #4a0a1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .gd{max-width:560px!important;--cw:42px}
 .gr{border-bottom:1px solid var(--line);padding:8px 0}.gr>span{font-size:13px;color:var(--mut)}
@@ -374,74 +371,334 @@ function stats(){try{return JSON.parse(localStorage.getItem('balootStats'))||{w:
 function saveStats(s){try{localStorage.setItem('balootStats',JSON.stringify(s))}catch(e){}}
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,BACK='<div class="cd back"></div>';
-function rc(el){if(!el)return{x:innerWidth/2,y:innerHeight/2};const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+function rc(el){
+  if(!el)return {x:innerWidth/2,y:innerHeight/2};
+  const b=el.getBoundingClientRect();
+  return {x:b.left+b.width/2,y:b.top+b.height/2};
+}
 const q=s=>document.querySelector(s);
-function seatPt(p){return p===0?rc($('hand')):rc(q(`#tblIn .seat.p${p} .backs`)||q(`#tblIn .seat.p${p}`))}
-function fly(html,from,to,o={}){if(RM)return Promise.resolve();
-  const d=document.createElement('div');d.innerHTML=html;const el=d.firstElementChild;$('fx').appendChild(el);
-  const w=el.offsetWidth,h=el.offsetHeight;el.style.left=from.x-w/2+'px';el.style.top=from.y-h/2+'px';
-  const tb=$('tbl').getBoundingClientRect(),on=pt=>pt.x>tb.left&&pt.x<tb.right&&pt.y>tb.top&&pt.y<tb.bottom,TL=RM||document.body.classList.contains('rug')?0:30,x0=on(from)?TL:0,x1=on(to)?TL:0;
-  const dx=to.x-from.x,dy=to.y-from.y,A=`translate(0,0) perspective(1300px) rotateX(${x0}deg) rotate(${o.r0||0}deg) scale(${o.s0||1})`,B=`translate(${dx}px,${dy}px) perspective(1300px) rotateX(${x1}deg) rotate(${o.r1||0}deg) scale(${o.s1||1})`;
-  const kf=o.slam?[{transform:A,easing:'cubic-bezier(.2,.8,.3,1)'},{offset:.62,transform:`translate(${dx*.8}px,${dy*.8-40}px) perspective(1300px) rotateX(${x1/2}deg) rotate(${(o.r1||0)-14}deg) scale(1.9)`,easing:'cubic-bezier(.7,0,1,.6)'},{transform:B}]
-    :[{transform:A,opacity:1},{transform:B,opacity:o.fade?.15:1}];
-  const a=el.animate(kf,{duration:(o.dur||380)*speed,delay:(o.delay||0)*speed,easing:o.slam?'linear':(o.ease||'cubic-bezier(.25,.75,.35,1)'),fill:'both'});
-  return a.finished.then(()=>el.remove(),()=>el.remove())}
 const ck=c=>c.r+c.s;
+const easeFX={soft:'cubic-bezier(.2,.72,.23,1)',spring:'cubic-bezier(.22,1.09,.31,1)',
+  glide:'cubic-bezier(.36,.04,.18,1)'};
+const fxState={owner:null,active:new Set(),masks:new Map(),nodes:new Set(),up:null,epoch:0};
+const inHand=c=>'#hand [data-k="'+ck(c)+'"]';
+const trickSlot=p=>'#tblIn .ctr .tc[data-p="'+p+'"]';
+const rowSlot=(p,i)=>'#tblIn .proof.q'+p+' .cd:nth-child('+(i+1)+')';
+const pileSlot=i=>'#tblIn .fan .cd:nth-child('+(i+1)+')';
+const backSlot=(p,i)=>'#tblIn .seat.p'+p+' .backs i:nth-child('+(i+1)+')';
+
+// Motion never owns game state. A lease follows the slot across innerHTML replacements.
+function coverSlot(selector){
+  if(!selector||RM)return ()=>{};
+  const lease={};
+  fxState.masks.set(selector,lease);
+  q(selector)?.classList.add('fx-covered');
+  return ()=>{
+    if(fxState.masks.get(selector)!==lease)return;
+    fxState.masks.delete(selector);
+    q(selector)?.classList.remove('fx-covered');
+  };
+}
+function restoreMasks(){
+  for(const sel of fxState.masks.keys())q(sel)?.classList.add('fx-covered');
+}
+function tempFX(cls,html=''){
+  const node=document.createElement('div');
+  node.className=cls;node.setAttribute('aria-hidden','true');node.innerHTML=html;
+  $('fx').appendChild(node);fxState.nodes.add(node);return node;
+}
+function removeFX(node){if(node){fxState.nodes.delete(node);node.remove()}}
+function resetFX(){
+  fxState.epoch++;
+  for(const a of fxState.active)a.cancel();
+  for(const node of fxState.nodes)removeFX(node);
+  for(const sel of fxState.masks.keys())q(sel)?.classList.remove('fx-covered');
+  fxState.masks.clear();fxState.up=null;
+}
+function motion(el,frames,dur,delay=0,easing='linear',fill='backwards'){
+  if(RM||!el||!el.animate||ABORT)return Promise.resolve(false);
+  try{
+    const a=el.animate(frames,{duration:dur*speed,delay:delay*speed,easing,fill});
+    fxState.active.add(a);
+    return a.finished.then(()=>true,()=>false).finally(()=>fxState.active.delete(a));
+  }catch(_){return Promise.resolve(false)}
+}
+function planeFX(){
+  const t=$('tbl'),stage=t.parentElement,b=stage.getBoundingClientRect(),cs=getComputedStyle(stage);
+  const angle=parseFloat(getComputedStyle(t).getPropertyValue('--tilt'))||0;
+  const [ox,oy]=cs.perspectiveOrigin.split(' ').map(parseFloat);
+  return {angle,ox:b.left+(ox||0),oy:b.top+(oy||0),bottom:t.getBoundingClientRect().bottom,
+    depth:parseFloat(cs.perspective)||1300,base:(q('#tblIn .ctr')?.offsetWidth||198)/3.3};
+}
+// Convert the table's local width into its projected width at a screen point.
+// This also covers the smaller proof rows and the separately sized hand.
+function spot(el,table=true,width){
+  const a=rc(el),m=planeFX(),angle=table?m.angle:0,rad=angle*Math.PI/180;
+  const k=1-Math.sin(rad)*(m.bottom-a.y)/(m.depth*Math.cos(rad)+Math.sin(rad)*(m.bottom-m.oy));
+  return {...a,tilt:angle,w:(width||el?.offsetWidth||m.base)*k};
+}
+function seatPt(p){
+  if(p===0)return spot($('hand'),false,$('hand').firstElementChild?.offsetWidth||planeFX().base);
+  const backs=q('#tblIn .seat.p'+p+' .backs');
+  return spot(backs||q('#tblIn .seat.p'+p+' .nm'),true,planeFX().base*.42);
+}
+function handPoint(c){const e=q(inHand(c));return e?spot(e,false):seatPt(0)}
+function originFX(p,c){
+  if(p)return seatPt(p);
+  const pt=G.pickFrom;
+  return pt&&pt.key===ck(c)?pt:handPoint(c);
+}
+function frameFX(m,x,y,w,tilt,angle,flip=0){
+  return 'translate3d('+m.ox+'px,'+m.oy+'px,0) perspective('+m.depth+'px) '+
+    'translate3d('+(x-m.ox)+'px,'+(y-m.oy)+'px,0) rotateX('+tilt+'deg) rotateZ('+angle+
+    'deg) rotateY('+flip+'deg) scale('+(w/100)+')';
+}
+const mixFX=(a,b,t)=>a+(b-a)*t;
+const arcFX=t=>4*t*(1-t);
+const outFX=t=>1-(1-t)**2;
+const glideFX=t=>t*t*(3-2*t);
+const shortFX=(a,b)=>a+((b-a+540)%360)-180;
+
+// Sample continuous trajectories once. The compositor interpolates transforms,
+// including the independent soft shadow. There is no per-frame layout work.
+async function fly(html,from,to,o={}){
+  if(RM||ABORT||!from||!to)return false;
+  const m=planeFX(),dur=o.dur||380,delay=o.delay||0;
+  const a=o.r0||0,b=shortFX(a,o.r1||0),w0=(from.w||m.base)*(o.s0||1),w1=(to.w||m.base)*(o.s1||1);
+  const x0=from.tilt??m.angle,x1=to.tilt??m.angle;
+  const dx=to.x-from.x,dy=to.y-from.y,dist=Math.hypot(dx,dy)||1;
+  const side=o.side??(dx>0?1:-1),bend=Math.min(m.base*.45,dist*.14)*side;
+  const height=Math.min(m.base*.9,dist*.29+12);
+  const node=tempFX('fx-flight','<i class="fx-shade"></i><div class="fx-face">'+html+'</div>');
+  const face=node.lastElementChild,shadow=node.firstElementChild;
+  if(o.z!=null)node.style.zIndex=o.z;
+  const frames=[],shades=[];
+  try{
+    for(let i=0;i<=24;i++){
+      const t=i/24;
+      let p=outFX(t),h=arcFX(p),x,y,w,angle,tilt,alpha=1,turn=0;
+      if(o.stack){
+        const g=glideFX(Math.min(1,t/.38)),s=glideFX(Math.max(0,(t-.42)/.58)),mid=o.stack;
+        x=mixFX(mixFX(from.x,mid.x,g),to.x,s);
+        y=mixFX(mixFX(from.y,mid.y,g),to.y,s)-arcFX(s)*12;
+        angle=mixFX(mixFX(a,shortFX(a,0),g),shortFX(shortFX(a,0),b),s);
+        w=mixFX(mixFX(w0,mid.w,g),w1,s);
+        tilt=x1;h=.36*arcFX(g)+.5*arcFX(s);
+        alpha=1-glideFX(Math.max(0,(t-.68)/.32));
+      }else if(o.slam){
+        const lift=outFX(Math.min(1,t/.58)),drop=Math.max(0,(t-.58)/.42)**2.7;
+        p=.74*lift+.26*drop;h=lift*(1-drop);
+        x=from.x+dx*p+side*m.base*.15*h;
+        y=from.y+dy*p-Math.min(90,m.base*1.24)*h;
+        w=mixFX(w0,w1,p)+m.base*.91*h;
+        tilt=mixFX(x0,x1,p)*(1-h)-9*h;
+        angle=mixFX(a,b,p)+side*13*h;
+      }else{
+        p=o.toss?1-(1-t)**2.35:outFX(t);h=arcFX(p);
+        const curl=o.toss?o.scatter:bend;
+        x=from.x+dx*p-dy/dist*curl*h;
+        y=from.y+dy*p+dx/dist*curl*h-height*h*(o.packet ? .58 : 1);
+        const pop=Math.max(0,1-Math.abs(t-.84)/.16);
+        angle=mixFX(a,b,p)+(o.spin??(side*9))*h;
+        if(o.toss)angle+=side*360*(glideFX(t)-1);
+        angle+=side*1.6*pop;
+        w=mixFX(w0,w1,p)*(1+.105*h+.037*pop);
+        tilt=mixFX(x0,x1,p)*(1-.62*h);
+        if(o.fade)alpha=1-glideFX(Math.max(0,(t-.56)/.44));
+        if(o.back)turn=180*(1-glideFX(Math.min(1,t/.56)));
+      }
+      frames.push({offset:t,opacity:alpha,transform:frameFX(m,x,y,w,tilt,angle,turn)});
+      shades.push({offset:t,opacity:alpha*(.31-.18*h),transform:frameFX(m,x,y+3+h*m.base*.35,w*(.96+.08*h),x1,angle)});
+    }
+    if(o.back)face.insertAdjacentHTML('beforeend',BACK);
+    const ok=await motionPair(face,frames,shadow,shades,dur,delay,o.ease);
+    if(ok&&o.hold)o.hold.push(node);
+    return ok;
+  }finally{if(!o.hold?.includes(node))removeFX(node)}
+}
+async function motionPair(face,frames,shadow,shades,dur,delay,ease){
+  const a=motion(face,frames,dur,delay,ease||'linear','both');
+  const b=motion(shadow,shades,dur,delay,ease||'linear','both');
+  const ok=await a;
+  if(!ok)shadow.getAnimations?.().forEach(x=>x.cancel());
+  await b;return ok;
+}
+
+// One physical card with two opaque sides. The face is hidden until edge-on.
+async function flipFX(sel,c,dur,center=false){
+  const el=q(sel);
+  if(!el||RM||ABORT)return;
+  const m=planeFX(),pt=spot(el,center),release=coverSlot(sel);
+  const node=tempFX('fx-flight','<div class="fx-face">'+cardH(c)+BACK+'</div>');
+  try{
+    const frames=Array.from({length:19},(_,i)=>{
+      const t=i/18,h=arcFX(t),lift=center?m.base*.41:pt.w*.115;
+      return {transform:frameFX(m,pt.x,pt.y-lift*h,pt.w*(1+h*(center ? .23 : .065)),
+        pt.tilt*(1-h),center?-5*h:0,180*(1-glideFX(t)))};
+    });
+    await motion(node.firstElementChild,frames,dur,0,'linear','both');
+  }finally{release();removeFX(node)}
+}
+async function reveal(el,c,faceUp){
+  if(!faceUp&&!RM&&q(inHand(c)))await flipFX(inHand(c),c,290);
+}
+async function handStream(cards,from,faceUp){
+  if(RM)return;
+  return Promise.all(cards.map(async(c,i)=>{
+    const sel=inHand(c),el=q(sel);if(!el)return;
+    const release=coverSlot(sel),owner=G,tok=TOK,epoch=fxState.epoch;
+    try{
+      const landed=await fly(faceUp?cardH(c):BACK,from,spot(el,false),{
+        delay:i*110,r0:faceUp?0:-7+Math.random()*10,dur:440,packet:true,side:i%2?1:-1
+      });
+      if(landed&&owner===G&&tok===TOK&&epoch===fxState.epoch)await reveal(q(sel),c,faceUp);
+    }finally{release()}
+  }));
+}
 async function toHand(cards,from,faceUp,snd){
-  G.hide=new Set(cards.map(ck));G.H[0].push(...cards);sortAll();render();
-  await Promise.all(cards.map((c,i)=>{const el=q(`#hand [data-k="${ck(c)}"]`);
-    return fly(faceUp?cardH(c):BACK,from,rc(el),{delay:i*110,r0:-8,dur:440}).then(()=>reveal(el,c,faceUp))}));
-  await wait(10);G.hide=null;render()}
-async function reveal(el,c,faceUp){if(G.hide)G.hide.delete(ck(c));
-  if(!el||!el.isConnected||RM||faceUp){if(el)el.style.visibility='';return}
-  const r=el.getBoundingClientRect(),d=document.createElement('div');d.innerHTML=BACK;const b=d.firstElementChild;
-  b.style.left=r.left+'px';b.style.top=r.top+'px';$('fx').appendChild(b);
-  await b.animate([{transform:'perspective(600px) rotateY(0)'},{transform:'perspective(600px) rotateY(90deg)'}],{duration:130*speed,easing:'ease-in',fill:'both'}).finished.catch(()=>{});b.remove();
-  el.style.visibility='';
-  await el.animate([{transform:'perspective(600px) rotateY(-90deg)'},{transform:'perspective(600px) rotateY(0)'}],{duration:160*speed,easing:'ease-out'}).finished.catch(()=>{})}
-async function packet(p,cards,fromEl,html){if(p===0)return toHand(cards,rc(fromEl),false,true);const from=rc(fromEl),to=seatPt(p);
-  await Promise.all(cards.map((c,k)=>fly(html?html(c):BACK,from,to,{delay:k*90,r0:-6,r1:Math.random()*24-12,s1:p===0?1:.6})));
-  await wait(20);G.H[p].push(...cards);sortAll();render()}
-async function dealAnim(full){const sh=loopClip('shuffle');try{
-  G.showDeck=true;render();await wait(250);
-  for(const n of[3,2])for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;await packet(p,full[p].splice(0,n),q('#tblIn .dk'))}
-  const from=rc(q('#tblIn .dk'));await fly(BACK,from,rc(q('#tblIn .ctr')),{dur:320});await wait(10);
-  G.up=G.upNext;render();
-  const u=q('#tblIn .upc');if(u&&!RM)await u.animate([{transform:'translate(-50%,-50%) rotateY(90deg) scale(1.15)'},{transform:'translate(-50%,-50%) rotateY(0) scale(1)'}],{duration:300*speed,easing:'ease-out'}).finished;
-}finally{if(sh)sh.stop()}}
-async function dealRest(b){const sh=loopClip('shuffle');try{
-  for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;
-    if(p===b){const up=G.up,from=rc(q('#tblIn .upc'));G.up=null;render();
-      if(p===0)await toHand([up],from,true);
-      else{await fly(cardH(up),from,seatPt(p),{dur:420,s1:.6});G.H[p].push(up);sortAll();render()}
-      await packet(p,G.deck.splice(0,2),q('#tblIn .dk'))}
-    else await packet(p,G.deck.splice(0,3),q('#tblIn .dk'))}
-  G.showDeck=false;render()}finally{if(sh)sh.stop()}}
+  G.H[0].push(...cards);sortAll();render();
+  await handStream(cards,from,faceUp);
+  await wait(10);render()
+}
+async function backStream(p,cards,from,html,hold,existing=false,dur=380){
+  if(RM)return;
+  const count=G.H[p].length-(existing?cards.length:0);
+  const seat=seatPt(p);
+  await Promise.all(cards.map(async(c,k)=>{
+    const sel=backSlot(p,count+k),e=existing?q(sel):null;
+    const dest=e?spot(e):{...seat,x:seat.x+(k+(count-cards.length+1)/2)*seat.w/3};
+    const release=e?coverSlot(sel):()=>{};
+    try{
+      await fly(html?html(c):BACK,from,dest,{delay:k*90,dur,packet:true,
+        r0:html?0:Math.random()*14-7,r1:0,spin:Math.random()*12-6,hold});
+    }finally{release()}
+  }));
+}
+async function packet(p,cards,fromEl,html){
+  if(p===0)return toHand(cards,spot(fromEl),false,true);
+  const hold=[];
+  try{
+    await backStream(p,cards,spot(fromEl),html,hold);
+    await wait(20);G.H[p].push(...cards);sortAll();render()
+  }finally{hold.forEach(removeFX)}
+}
+async function dealAnim(full){
+  const sh=loopClip('shuffle'),hold=[];
+  try{
+    G.showDeck=true;render();await wait(250);
+    for(const n of[3,2])for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;await packet(p,full[p].splice(0,n),q('#tblIn .dk'))}
+    const from=spot(q('#tblIn .dk'));
+    await fly(BACK,from,spot(q('#tblIn .ctr'),true,planeFX().base),{dur:320,packet:true,hold});
+    await wait(10);G.up=G.upNext;render();
+    hold.forEach(removeFX);
+    await flipFX('#tblIn .upc',G.up,300,true);
+  }finally{hold.forEach(removeFX);if(sh)sh.stop()}
+}
+async function dealRest(b){
+  const sh=loopClip('shuffle');try{
+    for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;
+      if(p===b){const up=G.up,from=spot(q('#tblIn .upc'));G.up=null;render();
+        if(p===0)await toHand([up],from,true);
+        else{await backStream(p,[up],from,card=>cardH(card),null,false,420);G.H[p].push(up);sortAll();render()}
+        await packet(p,G.deck.splice(0,2),q('#tblIn .dk'))}
+      else await packet(p,G.deck.splice(0,3),q('#tblIn .dk'))}
+    G.showDeck=false;render()
+  }finally{if(sh)sh.stop()}
+}
 const ROT=[0,-90,180,90],OFF=['0,16%','16%,0','0,-16%','-16%,0'];
 function proofCards(p){const cards=[];for(const x of G.pj[p])for(const c of x.cards)if(!cards.some(d=>same(d,c))&&G.H[p].some(d=>same(d,c)))cards.push(c);return cards}
+function proofPoints(p){return [...document.querySelectorAll('#tblIn .proof.q'+p+' .cd')].map(e=>spot(e))}
+async function proofMotion(p,cards,pts,back=false){
+  if(RM)return;
+  await Promise.all(pts.map(async(pt,i)=>{
+    const c=cards[i];if(!c)return;
+    const from=p?seatPt(p):handPoint(c);
+    if(back)return fly(cardH(c),pt,from,{dur:420,delay:i*50,s1:p?1:.58,r1:ROT[p],fade:true});
+    const release=coverSlot(rowSlot(p,i)),tok=TOK;
+    try{
+      await fly(cardH(c),from,pt,{dur:460,delay:i*90,s0:p?1:.64,r0:ROT[p],
+        r1:(i-(cards.length-1)/2)*3,spin:(i-(cards.length-1)/2)*6});
+      if(tok===TOK)sfx('flick');
+    }finally{release()}
+  }));
+}
 async function showProof(p,cards){
   if(!cards.length)return;const lbl=G.pj[p].map(x=>PN[x.v]).join(' + ');
   G.bub[p]=null;const me={p,cards};G.proofs=(G.proofs||[]).concat(me);render();
-  const els=[...document.querySelectorAll(`#tblIn .proof.q${p} .cd`)],from=p===0?rc($('hand')):rc(q(`#tblIn .seat.p${p} .nm`));
-  if(!RM){els.forEach(e=>e.style.visibility='hidden');
-    await Promise.all(els.map((e,i)=>fly(cardH(cards[i]),from,rc(e),{dur:460,delay:i*90,s0:.5,r0:ROT[p]}).then(()=>{if(e.isConnected)e.style.visibility='';sfx('flick')})))}
+  const tok=TOK;await proofMotion(p,cards,proofPoints(p));
+  if(tok!==TOK)return;
   say(p,lbl,true);log(`${NM[p]} shows ${lbl}: ${cards.map(cs).join(' ')}`);
   await wait(2600);
-  const pts=[...document.querySelectorAll(`#tblIn .proof.q${p} .cd`)].map(rc);G.proofs=(G.proofs||[]).filter(x=>x!==me);if(G.bub[p]===lbl)G.bub[p]=null;render();
-  if(!RM)await Promise.all(pts.map((f,i)=>fly(cardH(cards[i]),f,from,{dur:420,delay:i*50,s1:.45,r1:ROT[p],fade:true})))}
+  const pts=proofPoints(p);G.proofs=(G.proofs||[]).filter(x=>x!==me);if(G.bub[p]===lbl)G.bub[p]=null;render();
+  await proofMotion(p,cards,pts,true)
+}
+async function scatterFX(cards,origins){
+  if(RM)return;
+  const tok=TOK;
+  await Promise.all(cards.map(async(c,i)=>{
+    const sel=pileSlot(i),e=q(sel);if(!e)return;
+    const release=coverSlot(sel);
+    try{
+      await fly(cardH(c),origins[i],spot(e),{dur:560,delay:i*85,r0:(i%3-1)*9,r1:+e.dataset.r,
+        toss:true,scatter:(Math.random()-.5)*planeFX().base*1.6,side:i%2?1:-1,z:+e.style.zIndex});
+    }finally{release()}
+  }));
+  if(tok===TOK&&G.show&&q('#tblIn .fan')){sfx('slam');impact(rc(q('#tblIn .ctr')))}
+}
+async function playMotion(x,from,remote=false){
+  if(!x.p)G.pickFrom=null;
+  const sel=trickSlot(x.p),tg=q(sel);if(!tg||RM)return;
+  const release=coverSlot(sel),tok=TOK,target=spot(tg);
+  let landed=false;
+  try{
+    landed=await fly(cardH(x.c),from,target,{slam:x.sl,dur:x.sl?(remote?520:from.woundUp?470:560):(remote?380:420),
+      r0:from.rot??(x.p?ROT[x.p]*.17:0),r1:ROT[x.p]+x.j,back:x.p!==0,
+      side:x.p===1||x.p===2?-1:1});
+  }finally{release()}
+  const live=q(sel);
+  if(!landed||tok!==TOK||!live||!G.trick.some(v=>v.p===x.p&&same(v.c,x.c)))return;
+  sfx(x.sl?'slam':'play');
+  if(x.sl){
+    motion(live,[{scale:'1.085 .91'},{offset:.32,scale:'1.04 .97'},{scale:'1 1'}],88,0,easeFX.spring);
+    impact(rc(live));
+  }
+}
 async function animPlay(p,c,slam){
-  const from=p===0?(G.pickFrom||seatPt(0)):rc(q(`#tblIn .seat.p${p} .nm`));
-  playCard(p,c);G.trick[G.trick.length-1].sl=!!slam;render();const tg=q(`#tblIn .ctr .tc[data-p="${p}"]`);if(!tg||RM)return;
-  const x=G.trick[G.trick.length-1],r=ROT[p]+x.j;
-  tg.style.visibility='hidden';
-  await fly(cardH(c),from,rc(tg),slam?{slam:1,dur:560,r0:ROT[p],r1:r}:{dur:420,s0:p===0?1:.55,r0:ROT[p],r1:r});
-  if(tg.isConnected)tg.style.visibility='';sfx(slam?'slam':'play');if(slam)impact(rc(tg))}
-function impact(pt){if(RM)return;
-  $('tbl').animate([{translate:'0 0'},{translate:'-7px 4px'},{translate:'6px -5px'},{translate:'-4px 3px'},{translate:'2px -1px'},{translate:'0 0'}],{duration:340});
-  const mk=(cls,txt)=>{const e=document.createElement('div');e.className=cls;if(txt)e.textContent=txt;e.style.left=pt.x+'px';e.style.top=pt.y+'px';$('fx').appendChild(e);return e};
-  const ring=mk('ring');ring.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.95},{transform:'translate(-50%,-50%) scale(2.8)',opacity:0}],{duration:520,easing:'ease-out'}).finished.then(()=>ring.remove());
-  for(let i=0;i<9;i++){const f=mk('spark','🔥'),a=i/9*Math.PI*2+Math.random()*.5,d=70+Math.random()*60;
-    f.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1.1)`,opacity:0}],{duration:600+Math.random()*200,easing:'cubic-bezier(.2,.8,.4,1)'}).finished.then(()=>f.remove())}}
+  const from=originFX(p,c);
+  playCard(p,c);G.trick[G.trick.length-1].sl=!!slam;render();
+  await playMotion(G.trick[G.trick.length-1],from);
+}
+function impact(pt){
+  if(RM||ABORT)return;
+  const m=planeFX(),amp=Math.min(7,m.base*.095);
+  const shake=[[0,0],[-1,.65],[.68,-.52],[-.43,.25],[.21,-.14],[0,0]];
+  motion($('tbl'),shake.map(([x,y])=>({translate:x*amp+'px '+y*amp+'px'})),138);
+  const burst=tempFX('fx-burst','<i class="fx-wave"></i>'+'<i class="fx-dust"></i>'.repeat(9));
+  burst.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;--unit:'+m.base+'px;transform:perspective('+m.depth+'px) rotateX('+m.angle+'deg)';
+  const jobs=[motion(burst.firstElementChild,[
+    {transform:'scale(.48)',opacity:.86},{transform:'scale(1.68)',opacity:0}
+  ],138,0,easeFX.soft)];
+  for(let i=0;i<9;i++){
+    const a=360*i/9+Math.random()*15,d=m.base*(1.05+Math.random()*.42);
+    jobs.push(motion(burst.children[i+1],[
+      {transform:'rotate('+a+'deg) translateX('+m.base*.43+'px) scale(.7)',opacity:.88},
+      {transform:'rotate('+a+'deg) translateX('+d+'px) scale(1.45)',opacity:0}
+    ],118+Math.random()*19,0,easeFX.soft));
+  }
+  Promise.all(jobs).finally(()=>removeFX(burst));
+}
+async function sweepFX(tr,pts,cp,remote=false){
+  if(RM||!tr.length)return;
+  const mid=spot(q('#tblIn .ctr'),true,planeFX().base);
+  const end=cp===0?spot(q('#tblIn .seat.p0 .nm'),true,planeFX().base*.42):seatPt(cp);
+  // One timeline for the whole trick. Keep a sliver of each edge visible.
+  await Promise.all(pts.map((pt,i)=>{
+    const x=tr[i];if(!x)return;
+    const step=(i-(tr.length-1)/2)*mid.w*.025;
+    return fly(cardH(x.c),pt,end,{dur:(remote?480:520)+(tr.length-1)*50,z:i,
+      stack:{...mid,x:mid.x+step,y:mid.y-step},r0:ROT[x.p]+x.j,r1:0,fade:true});
+  }));
+}
 // after a trick the cards wait on the table: a player on the winning team taps the table to take them to their own side;
 // if nobody taps within 10 seconds the winner's partner takes them (tricks won by two bots are taken right away)
 const TAKE_MS=10000;
@@ -449,15 +706,16 @@ function waitTake(w){const seats=[w,part(w)].filter(p=>HUM(p));if(!seats.length)
   return new Promise((res,rej)=>{let done=false;const fin=p=>{if(done)return;done=true;G.take=null;render();res(p)};
     G.take={seats,res:fin};render();wait(TAKE_MS).then(()=>fin(part(w)),e=>{G.take=null;rej(e)})})}
 async function collect(w,cp=part(w)){
-  const els=[...document.querySelectorAll('#tblIn .ctr .tc')],pts=els.map(rc),tr=G.trick.slice(),hs=tr.map(x=>cardH(x.c));
-  G.trick=[];G.win=w;G.taker=cp;render();const to=cp===0?rc(q('#tblIn .seat.p0 .nm')):seatPt(cp);
-  await Promise.all(pts.map((f,i)=>{const r=ROT[tr[i].p]+tr[i].j;return fly(hs[i],f,to,{delay:i*50,dur:520,s1:.35,r0:r,r1:ROT[cp]+r/4,fade:true})}))}
+  const pts=[...document.querySelectorAll('#tblIn .ctr .tc')].map(e=>spot(e)),tr=G.trick.slice();
+  G.trick=[];G.win=w;G.taker=cp;render();
+  await sweepFX(tr,pts,cp)
+}
 
 function hokScore(cs_,s){let h=0,n=0;for(const c of cs_){if(c.s===s){n++;h+={J:3.5,'9':2.5,A:1.5,'10':1}[c.r]||.6}else if(c.r==='A')h+=1;else if(c.r==='10'&&cs_.some(d=>d.s===c.s&&d.r==='A'))h+=.5}return n>=3?h:h-2}
 function sunScore(cs_){let h=0;for(const c of cs_){if(c.r==='A')h+=2;else if(c.r==='10')h+=cs_.some(d=>d.s===c.s&&d.r==='A')?1.2:.4;else if(c.r==='K')h+=.3}return h}
 
 // stop the running game completely before anything else uses the table
-async function stopRun(){ABORT=true;if(pend){pend.rej('x');pend=null}TOK++;
+async function stopRun(){ABORT=true;if(pend){pend.rej('x');pend=null}TOK++;resetFX();
   if(RUNNING)await Promise.race([RUNNING,new Promise(r=>setTimeout(r,4000))]);RUNNING=null;ABORT=false}
 async function newGame(){await stopRun();$('fx').innerHTML='';
   G={score:[0,0],dealer:Math.floor(Math.random()*4),log:[],H:[[],[],[],[]],bub:{},trick:[],ct:null,panel:null,tricks:[0,0],abnat:[0,0]};
@@ -623,12 +881,9 @@ async function siwa(p=0){
   const a=await askP(p,'سوا Siwa?',[{k:'y',l:'Declare Siwa'},{k:'n',l:'Cancel',ps:1}],`<p>You claim every remaining trick with the cards in your hand. If you're wrong, ${TNm(1-team(p))} take the whole hand.</p>`,true);
   if(a.k!=='y')return null;
   resolveProj();say(p,'سوا!');log(`${NM[p]}: سوا!`);
-  const cards=G.H[p].slice(),fromR=p===0?[...$('hand').children].map(rc):cards.map(()=>rc(q(`#tblIn .seat.p${p} .nm`)));
+  const cards=G.H[p].slice(),fromR=cards.map(c=>p===0?handPoint(c):seatPt(p));
   G.H[p]=[];G.show=cards;G.showJ=messy(cards.length);render();
-  const els=[...document.querySelectorAll('#tblIn .fan .cd')];
-  if(!RM){els.forEach(e=>e.style.visibility='hidden');
-    await Promise.all(els.map((e,i)=>fly(cardH(cards[i]),fromR[i],rc(e),{dur:560,delay:i*85,r0:-25+Math.random()*10,r1:+e.dataset.r,s0:1.1,ease:'cubic-bezier(.2,.9,.3,1.12)'}).then(()=>{if(e.isConnected)e.style.visibility=''})));
-    sfx('slam');impact(rc(q('#tblIn .ctr')))}
+  if(!RM)await scatterFX(cards,fromR);
   await wait(600);
   const t=T(),mine=cards,unseen=ALL.filter(c=>!G.played.some(x=>same(x,c))&&!mine.some(x=>same(x,c)));
   const safe=mine.every(c=>!unseen.some(u=>u.s===c.s&&ov(u)>ov(c))),ut=t?unseen.filter(u=>u.s===t).length:0;
@@ -846,22 +1101,64 @@ let lastEsnd=0;
 function endSound(k){G.esnd={k,id:Date.now()+Math.random()};playEsnd()}
 function playEsnd(){if(G.esnd&&G.esnd.id!==lastEsnd){lastEsnd=G.esnd.id;sfx(G.esnd.k)}}
 // size my cards to fill the width under the table (bounded by screen height)
-function sizeHand(){const hd=$('hand');if(!hd)return;const n=hd.children.length,W=hd.clientWidth-8;if(!n||W<=0)return;
+function sizeHand(){const hd=$('hand');if(!hd)return;const n=hd.children.length,W=hd.clientWidth-8;if(W<=0)return;
   const cw=Math.max(40,Math.min(W/5.6,innerHeight*.12,150)),m=n>1?Math.max(-.35*cw,Math.min(.15*cw,(W-n*cw)/(n-1))):0;
   hd.style.setProperty('--hcw',cw.toFixed(1)+'px');hd.style.setProperty('--hm',m.toFixed(1)+'px')}
 addEventListener('resize',()=>{if(G)sizeHand()});
 function canTakeMe(){return NET.mode==='client'?!!G.canTake:!!(G.take&&G.take.seats.includes(0))}
 function tapTake(){if(!canTakeMe())return false;if(NET.mode==='client'){G.canTake=false;netSend({t:'take'});render()}else G.take.res(0);return true}
-function render(){if(!G)return;document.body.classList.toggle('cantake',canTakeMe());playEsnd();
-  for(const i of[0,1]){$('s'+i).textContent=G.score[i];{const el=$('l'+i),nm=(i?'لهم':'لنا')+' — '+NM[i]+' و'+NM[i+2];if(el.dataset.t!==nm){el.dataset.t=nm;el.dir='rtl';el.title=nm;el.innerHTML=`${i?'لهم':'لنا'} — <bdi>${esc(NM[i])}</bdi> و<bdi>${esc(NM[i+2])}</bdi>`}}$('b'+i).style.width=Math.min(100,G.score[i]/152*100)+'%'}
+// Capture before updating any panel or seat. Read the visual rectangle, including
+// any in-progress FLIP, so a second render continues where the last frame was.
+function rememberHand(){
+  const old=new Map();
+  if(!RM&&!DRAG)for(const e of $('hand').children){
+    if(!e.classList.contains('fx-covered'))old.set(e.dataset.k,e.getBoundingClientRect());
+  }
+  return old;
+}
+function settleHand(hd,old){
+  if(RM||DRAG||!old.size)return;
+  const positions=Array.from(hd.children,e=>[e,old.get(e.dataset.k),e.getBoundingClientRect()]);
+  for(const [e,b,r] of positions){
+    if(!b||!r.width||e.classList.contains('fx-covered'))continue;
+    const dx=b.left+b.width/2-r.left-r.width/2,dy=b.top+b.height/2-r.top-r.height/2;
+    const scale=b.width/r.width;
+    if(Math.hypot(dx,dy)<.65&&Math.abs(scale-1)<.015)continue;
+    motion(e,[{translate:dx+'px '+dy+'px',scale:String(scale)},{translate:'0px 0px',scale:'1'}],300,0,easeFX.spring);
+  }
+}
+async function liftFX(el,c){
+  const start=spot(el,false),sel=inHand(c),release=coverSlot(sel);
+  start.w=el.getBoundingClientRect().width||start.w;
+  const m=planeFX(),node=tempFX('fx-flight','<div class="fx-face">'+cardH(c)+'</div>');
+  const dy=Math.min(50,start.w*.54),end={...start,y:start.y-dy,w:start.w*1.055};
+  try{
+    await motion(node.firstElementChild,[
+      {transform:frameFX(m,start.x,start.y,start.w,0,0)},
+      {transform:frameFX(m,end.x,end.y,end.w,0,0)}
+    ],G.fire?90:300,0,easeFX.glide,'both');
+    return {...end,woundUp:!!G.fire};
+  }finally{release();removeFX(node)}
+}
+
+function render(){if(!G)return;
+  if(fxState.owner!==G){resetFX();fxState.owner=G}
+  document.documentElement.style.setProperty('--pace',String(speed));
+  const beforeHand=rememberHand();
+  const backsBefore=RM?[]:[1,2,3].map(p=>{
+    const row=q('#tblIn .seat.p'+p+' .backs');
+    return row?[...row.children].map(rc):[];
+  });
+  document.body.classList.toggle('cantake',canTakeMe());playEsnd();
+  for(const i of[0,1]){$('s'+i).textContent=G.score[i];{const el=$('l'+i),nm=(i?'لهم':'لنا')+' — '+NM[i]+' و'+NM[i+2];if(el.dataset.t!==nm){el.dataset.t=nm;el.dir='rtl';el.title=nm;el.innerHTML=`${i?'لهم':'لنا'} — <bdi>${esc(NM[i])}</bdi> و<bdi>${esc(NM[i+2])}</bdi>`}}$('b'+i).style.setProperty('--progress',Math.min(1,G.score[i]/152))}
   const ct=G.ct;
   $('ctr').innerHTML=ct?`Contract: <b>${CN(ct)}</b> · ${NM[ct.buyer]}${G.mult!==1?` · <b>${G.mult==='g'?'قهوة':'×'+G.mult}</b>`:''}`:G.phase==='bid'?'Bidding…':'Contract: —';
   $('live').innerHTML=ct?`This hand — Us: <b>${G.tricks[0]}</b> tricks, ${G.abnat[0]} abnat · Them: <b>${G.tricks[1]}</b>, ${G.abnat[1]}`:'';
   let h='';
   for(let p=0;p<4;p++){const on=G.turn===p||G.win===p;
-    h+=`<div class="seat p${p} ${on?'on':''}">${p===0?'':`<div class="backs">${G.H[p].map((_,i,a)=>`<i style="--k:${(i-(a.length-1)/2).toFixed(1)}"></i>`).join('')}</div>`}<div class="nm"><i class="av">${NM[p][0]}</i><bdi>${esc(NM[p])}</bdi>${p===2?' · شريكك':''}${ct&&ct.buyer===p?`<span class="chip ct">${ct.type==='sun'?'صن':`حكم <b class="${'HD'.includes(ct.trump)?'rs':''}">${SY[ct.trump]}</b>`}</span>`:''}</div>${G.dealer===p?'<div class="dl">الموزع</div>':''}${G.tmr&&G.tmr.p===p?`<div class="tmr"><i style="animation-duration:${TURN_MS}ms;animation-delay:-${Math.max(0,Math.round(TURN_MS-(G.tmr.end-performance.now())))}ms"></i></div>`:''}${G.bub[p]?`<div class="bub" style="animation-delay:-${Math.min(1000,Math.round(performance.now()-((G.bubT||{})[p]||0)))}ms">${G.bub[p]}</div>`:''}</div>`}
+    h+=`<div class="seat p${p} ${on?'on':''}">${p===0?'':`<div class="backs">${G.H[p].map((_,i,a)=>`<i style="--k:${(i-(a.length-1)/2).toFixed(1)}"></i>`).join('')}</div>`}<div class="nm"><i class="av">${NM[p][0]}</i><bdi>${esc(NM[p])}</bdi>${p===2?' · شريكك':''}${ct&&ct.buyer===p?`<span class="chip ct">${ct.type==='sun'?'صن':`حكم <b class="${'HD'.includes(ct.trump)?'rs':''}">${SY[ct.trump]}</b>`}</span>`:''}</div>${G.dealer===p?'<div class="dl">الموزع</div>':''}${G.tmr&&G.tmr.p===p?`<div class="tmr"><i style="animation-duration:${TURN_MS}ms;animation-delay:-${Math.max(0,Math.round(TURN_MS-(G.tmr.end-performance.now())))}ms"></i></div>`:''}${G.bub[p]?`<div class="bub" style="animation-delay:-${Math.min(340*speed,Math.round(performance.now()-((G.bubT||{})[p]||0)))}ms">${G.bub[p]}</div>`:''}</div>`}
   h+=`<div class="ctr">${G.showDeck?'<div class="cd back dk"></div>':''}${G.up?cardH(G.up,'upc'):''}${G.trick.map(x=>cardH(x.c,'tc').replace('<div class="cd',`<div data-p="${x.p}" style="transform:translate(-50%,-50%) translate(${OFF[x.p]}) rotate(${ROT[x.p]+x.j}deg)" class="cd`)).join('')}</div>`;
-  for(const pr of G.proofs||[])h+=`<div class="proof q${pr.p}">${pr.cards.map(c=>cardH(c)).join('')}</div>`;
+  for(const pr of G.proofs||[])h+=`<div class="proof q${pr.p}" style="--count:${pr.cards.length}">${pr.cards.map((c,i)=>cardH(c).replace('<div class="cd',`<div style="--spread:${i-(pr.cards.length-1)/2}" class="cd`)).join('')}</div>`;
   if(G.show){const n=G.show.length,J=G.showJ&&G.showJ.length===n?G.showJ:G.show.map(()=>({x:0,y:0,r:0}));h+=`<div class="fan">${G.show.map((c,i)=>{const k=i-(n-1)/2,j=J[i],r=Math.round(k*5+j.r);return cardH(c).replace('<div class="cd',`<div data-r="${r}" style="left:calc(50% + ${(k*.7+j.x).toFixed(2)}*var(--cw) - var(--cw)/2);top:calc(50% - var(--cw)*.7 + ${(j.y).toFixed(2)}*var(--cw));transform:rotate(${r}deg);z-index:${j.z??i}" class="cd`)}).join('')}</div>`}
   const P=G.panel,btns=P?`<div class="ops">${P.opts.map((o,i)=>`<button data-o="${i}" class="${o.k==='pass'||o.ps?'ps':''}">${o.l}</button>`).join('')}</div>`:'';
   let ui='';
@@ -878,15 +1175,28 @@ function render(){if(!G)return;document.body.classList.toggle('cantake',canTakeM
       bh=`<div class="bt"><b>مشاريع — declare your projects</b><p>Tap سرا twice for two. Only projects you really hold count, and only those are shown to the table.</p></div><div class="ops">${b(20,'سرا'+(d[20]?' ×'+d[20]:''))}${b(50,'50')}${b(100,'100')}${G.ct.type==='sun'?b(400,'400'):''}<button data-a="pd">Done</button></div>`}
     else{const dl=DN(G.decl[0]);bh=`<div class="ops act"><button data-a="proj" ${G.declOpen[0]&&!P?'':'disabled'}>مشاريع${dl?` · ${dl}`:''}</button><button data-a="siwa" ${my&&!G.trick.length?'':'disabled'}>سوا</button><button data-a="gaid" ${my&&(G.hist.length||G.trick.some(x=>team(x.p)===1))?'':'disabled'}>قيد</button><button data-a="fire" class="fire${G.fire?' lit':''}" aria-pressed="${!!G.fire}" title="Slam your next card">🔥</button></div>`}}
   if($('bids').dataset.h!==bh){$('bids').innerHTML=bh;$('bids').dataset.h=bh}
-  const L=G.wait?legal(0):[],hd=$('hand'),old={},anyOk=!!G.wait;
-  for(const e of hd.children){const r=e.getBoundingClientRect();old[e.dataset.k]=[r.left,r.top]}
+  const L=G.wait?legal(0):[],hd=$('hand'),anyOk=!!G.wait;
   hd.className='hand'+(G.wait?' wt':'');
   if(!DRAG){if(SEL&&!(G.wait&&G.H[0].some(c=>ck(c)===SEL)))SEL=null;
   let items=G.H[0].map((c,i)=>({c,i,k:ck(c)})).reverse();
   if(HORD){const ix=k=>{const j=HORD.indexOf(k);return j<0?1e9:j};items=items.map((x,n)=>({...x,n})).sort((a,b)=>ix(a.k)-ix(b.k)||a.n-b.n)}
-  hd.innerHTML=items.map(({c,i,k})=>{const lg=L.some(x=>same(x,c)),ok=anyOk;return cardH(c,(ok?'ok':'')+(lg?' lg':'')+(k===SEL?' sel':'')+(k===PRE?' pre':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}"${G.hide&&G.hide.has(k)?' style="visibility:hidden"':''} ${ok?'tabindex="0" role="button" aria-label="'+(k===SEL?'Play ':'Choose ')+cs(c)+'"':''} class="cd`)}).join('');}
-  sizeHand();
-  if(!RM&&!DRAG)for(const e of hd.children){const o=old[e.dataset.k];if(o==null)continue;const r=e.getBoundingClientRect(),dx=o[0]-r.left,dy=o[1]-r.top;if(Math.abs(dx)>1||Math.abs(dy)>1)e.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:300*speed,easing:'cubic-bezier(.22,1.2,.36,1)'})}
+  const markup=items.map(({c,i,k})=>{const lg=L.some(x=>same(x,c)),ok=anyOk;return cardH(c,(ok?'ok':'')+(lg?' lg':'')+(k===SEL?' sel':'')+(k===PRE?' pre':'')).replace('<div class="cd',`<div data-i="${i}" data-k="${k}" ${ok?'tabindex="0" role="button" aria-label="'+(k===SEL?'Play ':'Choose ')+cs(c)+'"':''} class="cd`)}).join('');
+  if(hd._html!==markup||hd.querySelector('.drag')||hd.querySelector('[style]')){
+    hd.innerHTML=markup;hd._html=markup;hd._reflow=true;
+  }}
+  sizeHand();restoreMasks();
+  // Fan existing backs to their new spacing without changing the seat layout.
+  backsBefore.forEach((prev,i)=>{
+    const row=q('#tblIn .seat.p'+(i+1)+' .backs');
+    if(!row||!prev.length)return;
+    const cells=[...row.children],now=cells.map(rc);
+    cells.forEach((e,j)=>{
+      if(!prev[j])return;
+      const dx=prev[j].x-now[j].x,dy=prev[j].y-now[j].y;
+      if(Math.hypot(dx,dy)>.65)motion(e,[{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],190,0,easeFX.soft);
+    });
+  });
+  if(hd._reflow){hd._reflow=false;settleHand(hd,beforeHand)}
   $('hint').textContent=G.wait&&G.declOpen&&G.declOpen[0]&&G.tn===0?'Your turn — declare projects with مشاريع before you play.':G.wait?(G.trick.length?'Your turn — raised cards follow the rules. You can play any card, but you might get caught.':'Your lead — play any card.'):G.panel?'':G.phase==='bid'&&G.turn>0?`${NM[G.turn]} is thinking…`:'';
   const s=stats();$('stats').textContent=`Your record on this device: ${s.w} won, ${s.l} lost.`;
   castSoon();$('spd').textContent='Speed: '+(speed===1?'normal':'fast');$('snd').textContent='Sound: '+(muted?'off':'on');$('snd').setAttribute('aria-pressed',String(!muted))}
@@ -903,7 +1213,7 @@ function act(a){
   if(a==='pd'){G.pmenu=false;return render()}
   if(a[0]==='p'){const v=+a.slice(1),d=G.decl[0];d[v]=(d[v]+1)%(v===20?3:2);if(NET.mode==='client')netSend({t:'decl',decl:d});return render()}
   if((a==='siwa'||a==='gaid')&&G.wait){const f=G.wait;G.wait=null;G.pmenu=false;pend=null;f({act:a})}}
-// first tap raises a card, a second tap on it plays it; cards can be dragged to reorder the hand
+// Click to play. Drag sideways to reorder or upward to play.
 let SEL=null,HORD=null,DRAG=null,noClick=false;const PLAYUP=70;
 async function pick(e){if(noClick){noClick=false;return}const el=e.target.closest('#hand .cd');if(!el)return;
   if(G.wait){if(el.classList.contains('ok'))playFromHand(el);return}
@@ -915,18 +1225,25 @@ function tryPre(){if(!PRE||!G.wait)return;const k=PRE,c=G.H[0].find(x=>ck(x)===k
   if(!c||!legal(0).some(x=>same(x,c))){render();return}
   const w=G.wait;setTimeout(()=>{if(G.wait!==w)return;const el=q(`#hand [data-k="${k}"]`);if(el)playFromHand(el)},220)}
 async function playFromHand(el,fromDrag){if(!G.wait||!el.classList.contains('ok'))return false;const f=G.wait,c=G.H[0][+el.dataset.i];G.wait=null;pend=null;SEL=null;
-  if(!RM&&!fromDrag){el.style.transition='none';await el.animate([{transform:getComputedStyle(el).transform==='none'?'translateY(0)':getComputedStyle(el).transform},{transform:'translateY(-24px)',offset:.45},{transform:'translateY(-52px) scale(1.05)'}],{duration:300*speed,easing:'cubic-bezier(.25,.8,.3,1)',fill:'forwards'}).finished.catch(()=>{})}
-  G.pickFrom=rc(el);f(c);return true}
+  const owner=G,tok=TOK,pt=!RM&&!fromDrag?await liftFX(el,c):spot(el,false);
+  if(fromDrag&&!RM)pt.w*=1.10;
+  if(owner===G&&tok===TOK)G.pickFrom={...pt,key:ck(c),rot:fromDrag?parseFloat(el.style.getPropertyValue('--drag-angle'))||0:0};
+  f(c);return true}
 document.addEventListener('pointerdown',e=>{if(!canTakeMe())return;if(!e.target.closest('.stage')||e.target.closest('button,select,input,.pn,.sumpop,.afk,.gd,.talk'))return;tapTake()});
 $('hand').addEventListener('pointerdown',e=>{const el=e.target.closest('.cd');if(!el||e.button>0)return;
   const cards=[...$('hand').children],from=cards.indexOf(el);DRAG=null;
   const st={el,cards,from,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,to:from,cx:cards.map(x=>{const r=x.getBoundingClientRect();return r.left+r.width/2})};
   const step=cards.length>1?(st.cx[cards.length-1]-st.cx[0])/(cards.length-1):1;
   const mv=ev=>{if(ev.pointerId!==st.id)return;const dx=ev.clientX-st.x0;
-    if(!st.on){if(Math.abs(dx)<8&&Math.abs(ev.clientY-st.y0)<8)return;st.on=true;DRAG=st;el.classList.add('drag');try{el.setPointerCapture(st.id)}catch(_){}}
+    if(!st.on){if(Math.abs(dx)<8&&Math.abs(ev.clientY-st.y0)<8)return;st.on=true;DRAG=st;const here=rc(el);el.classList.add('drag');
+      for(const a of el.getAnimations())if(a.effect?.getKeyframes().some(k=>k.translate!=null))a.cancel();
+      el.style.transform='none';const base=rc(el);st.ox=here.x-base.x;st.oy=here.y-base.y;
+      try{el.setPointerCapture(st.id)}catch(_){}}
     const vx=ev.clientX-(st.lx??ev.clientX);st.lx=ev.clientX;st.rot=(st.rot||0)*.8+Math.max(-9,Math.min(9,vx*.6))*.2;
     const dy=Math.min(0,ev.clientY-st.y0);st.dy=dy;const up=dy<-PLAYUP&&(G.wait?el.classList.contains('ok'):G.phase==='play');el.classList.toggle('toplay',!!up);
-    el.style.transform=`translate(${dx}px,${dy-16}px) rotate(${st.rot.toFixed(2)}deg) scale(${up?1.12:1.06})`;const x=st.cx[from]+dx;let to=0;for(let j=0;j<cards.length;j++)if(j!==from&&x>st.cx[j])to=j>from?j:j+1;
+    const rot=RM?0:st.rot,grab=RM?0:Math.min(1,Math.hypot(dx,dy)/44);
+    el.style.setProperty('--drag-angle',rot);
+    el.style.transform=`translate(${dx+st.ox}px,${dy+st.oy*(1-grab)-16*grab}px) rotate(${rot.toFixed(2)}deg) scale(${1+grab*(up ? .10 : .05)})`;const x=st.cx[from]+dx;let to=0;for(let j=0;j<cards.length;j++)if(j!==from&&x>st.cx[j])to=j>from?j:j+1;
     to=Math.max(0,Math.min(cards.length-1,to>from?to:to));st.to=to;
     cards.forEach((c,j)=>{if(c===el)return;c.style.transform=from<to&&j>from&&j<=to?`translateX(${-step}px)`:to<from&&j>=to&&j<from?`translateX(${step}px)`:''})};
   const up=ev=>{if(ev.pointerId!==st.id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
@@ -963,7 +1280,7 @@ $('snd').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('ba
       `<pattern id='f' width='44' height='76' patternUnits='userSpaceOnUse'><rect width='44' height='76' fill='#d08a3e'/><rect y='0' width='44' height='10' fill='#8f4a1f'/><path d='M0 30 11 14 22 30 33 14 44 30Z' fill='#f3d199'/><path d='M0 30 11 22 22 30 33 22 44 30Z' fill='#b85c2a'/>
        <rect y='44' width='44' height='4' fill='#2b1408'/><rect y='54' width='44' height='12' fill='#e2b56b'/><path d='M11 60 15 56 19 60 15 64Z M33 60 37 56 41 60 37 64Z' fill='#8f4a1f'/></pattern>`,'#2b1408')},
   };
-  // plain felts and the original maroon; the patterned rugs above are laid onto the same classic table
+  // Plain felts use the tilted table. Patterned surfaces use the flat plane.
   const PLAIN={original:{name:'Original',bg:'radial-gradient(ellipse at 50% 62%,#b02750,#7a1232 50%,#4c0a1d)',edge:'#3a0812'},
     blue:{name:'Blue',bg:'radial-gradient(ellipse at 50% 62%,#2f68b8,#1b4285 50%,#0d2452)',edge:'#0a1830'},
     green:{name:'Green',bg:'radial-gradient(ellipse at 50% 62%,#33925a,#1c6a3c 50%,#0c3b20)',edge:'#0b2414'},
@@ -1104,8 +1421,67 @@ function clientWait(id){return a=>{G.cardDone=id;
   if(a&&a.act==='gaid'){netSend({t:'gdv',gd:{step:0}});gaidMenu().then(g=>{if(g)netSend({t:'gaid',id,type:g.type,tk:g.t,i:g.i,ei:g.ei})}).catch(()=>{});return}
   if(a&&a.act==='siwa'){netSend({t:'act',id,act:'siwa'});return}
   netSend({t:'play',id,c:{r:a.r,s:a.s},fire:!!G.fire});G.fire=false}}
-function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s)%4,tv=a=>[a[s%2],a[(s+1)%2]];
-  const prev=(G.trick||[]).slice(),prevPts=[...document.querySelectorAll('#tblIn .ctr .tc')].map(rc),prevDecl=G.decl;
+// Snapshot effects use view-relative seats only. They never await or send packets.
+function snapshotVisuals(){
+  if(RM)return null;
+  return {up:G.up,upPt:G.up?spot(q('#tblIn .upc')):null,show:G.show,
+    proofs:(G.proofs||[]).map(pr=>({...pr,pts:proofPoints(pr.p)})),
+    hands:[0,1,2,3].map(seatPt),hand:new Map(G.H[0].map(c=>[ck(c),handPoint(c)])),
+    deck:q('#tblIn .dk')?spot(q('#tblIn .dk')):null};
+}
+function snapMotion(old,prev,pts,counts,keys){
+  if(!old||RM)return;
+  if(G.phase==='deal'&&!G.up&&!G.ct){fxState.up=null;G.pickFrom=null}
+  if(!old.up&&G.up){
+    const sel='#tblIn .upc',c=G.up,el=q(sel);
+    if(old.deck&&el){
+      const release=coverSlot(sel),epoch=fxState.epoch;
+      fly(BACK,old.deck,spot(el),{dur:320,packet:true}).then(ok=>{
+        if(ok&&epoch===fxState.epoch&&G.up&&same(c,G.up))return flipFX(sel,c,300,true);
+      }).finally(release);
+    }else flipFX(sel,c,300,true);
+  }
+  if(old.up&&!G.up&&G.ct)fxState.up={card:old.up,pt:old.upPt,p:G.ct.buyer};
+  if(counts.length===4&&!G.trick.length){
+    const from=old.deck||spot(q('#tblIn .dk')||q('#tblIn .ctr'),true,planeFX().base);
+    let any=false;
+    for(let p=1;p<4;p++){
+      const n=G.H[p].length-counts[p];
+      if(n<=0||n>5)continue;
+      any=true;
+      const up=fxState.up?.p===p?fxState.up:null;
+      if(up)fxState.up=null;
+      if(up&&n===1)backStream(p,[up.card],up.pt,c=>cardH(c),null,true,420);
+      else backStream(p,G.H[p].slice(-n),from,null,null,true);
+    }
+    const fresh=G.H[0].filter(c=>!keys.has(ck(c)));
+    if(fresh.length&&fresh.length<=5){
+      any=true;
+      const up=fxState.up?.p===0?fxState.up:null;
+      if(up)fxState.up=null;
+      const rest=fresh.filter(c=>!up||!same(c,up.card));
+      if(rest.length!==fresh.length)handStream([up.card],up.pt,true);
+      handStream(rest,from,false);
+    }
+    if(any)dealSound();
+  }
+  if(G.trick.length>prev.length&&prev.every((x,i)=>same(x.c,G.trick[i].c))){
+    for(const x of G.trick.slice(prev.length)){
+      const from=x.p?old.hands[x.p]:(G.pickFrom?.key===ck(x.c)?G.pickFrom:old.hand.get(ck(x.c))||old.hands[0]);
+      playMotion(x,from,true);
+    }
+  }
+  if(prev.length&&!G.trick.length&&G.win!=null&&pts.length===prev.length)
+    sweepFX(prev,pts,G.taker??part(G.win),true);
+  for(const pr of old.proofs)if(!G.proofs.some(v=>v.p===pr.p))proofMotion(pr.p,pr.cards,pr.pts,true);
+  for(const pr of G.proofs)if(!old.proofs.some(v=>v.p===pr.p))proofMotion(pr.p,pr.cards,proofPoints(pr.p));
+  if(G.show?.length&&!old.show?.length){
+    const p=counts.findIndex((n,i)=>n>0&&G.H[i].length===0);
+    if(p>=0)scatterFX(G.show,G.show.map(c=>p?old.hands[p]:old.hand.get(ck(c))||old.hands[0]));
+  }
+}
+function applySnap(S){const visuals=snapshotVisuals();const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s)%4,tv=a=>[a[s%2],a[(s+1)%2]];
+  const prev=(G.trick||[]).slice(),prevPts=[...document.querySelectorAll('#tblIn .ctr .tc')].map(e=>spot(e)),prevDecl=G.decl;
   const prevN=(G.H||[]).map(h=>h.length),prevKeys=new Set(((G.H||[])[0]||[]).filter(Boolean).map(ck));
   for(let v=0;v<4;v++)NM[v]=cleanName(S.names[A(v)])||BOTNM[v];
   const bub={},bubT={},now=performance.now();for(const k in S.bub)if(S.bub[k]){bub[R(+k)]=S.bub[k];bubT[R(+k)]=now-((S.bubA||{})[k]||0)}
@@ -1124,22 +1500,8 @@ function applySnap(S){const s=S.seat;NET.mySeat=s;const R=p=>(p-s+4)%4,A=v=>(v+s
   if(rq&&rq.kind==='card'){if(G.cardDone!==rq.id&&!G.gd){const had=!!G.wait;G.wait=clientWait(rq.id);if(!had)setTimeout(tryPre,0)}}else G.wait=null;
   G.afkMe=!!S.afk;
   render();renderLog();
-  if(RM)return;
-  // cards being dealt: fly them from the deck like the host sees it
-  if(prevN.length===4&&!G.trick.length){const dk=q('#tblIn .dk')||q('#tblIn .ctr');const from=dk?rc(dk):null;let any=false;
-    if(from){for(let v=1;v<4;v++){const k=G.H[v].length-prevN[v];if(k>0&&k<=5){any=true;for(let i=0;i<k;i++)fly(BACK,from,seatPt(v),{delay:i*90,r0:-6,r1:Math.random()*24-12,s1:.6})}}
-      const fresh=G.H[0].filter(c=>!prevKeys.has(ck(c)));
-      if(fresh.length&&fresh.length<=5){any=true;G.hide=new Set(fresh.map(ck));render();
-        fresh.forEach((c,i)=>{const el=q(`#hand [data-k="${ck(c)}"]`);if(!el)return;fly(BACK,from,rc(el),{delay:i*110,r0:-8,dur:440}).then(()=>reveal(q(`#hand [data-k="${ck(c)}"]`),c,false))})}}
-    if(any)dealSound()}
-  // a new card hit the table
-  if(G.trick.length>prev.length&&prev.every((x,i)=>G.trick[i]&&same(x.c,G.trick[i].c)))
-    for(const x of G.trick.slice(prev.length)){const el=q(`#tblIn .ctr .tc[data-p="${x.p}"]`);if(!el)continue;
-      const from=x.p===0?(G.pickFrom||seatPt(0)):rc(q(`#tblIn .seat.p${x.p} .nm`)),r=ROT[x.p]+x.j;el.style.visibility='hidden';
-      fly(cardH(x.c),from,rc(el),x.sl?{slam:1,dur:520,r0:ROT[x.p],r1:r}:{dur:380,s0:x.p===0?1:.55,r0:ROT[x.p],r1:r}).then(()=>{if(el.isConnected)el.style.visibility='';sfx(x.sl?'slam':'play');if(x.sl)impact(rc(el))})}
-  // a trick was swept to the winner's partner
-  if(prev.length&&!G.trick.length&&G.win!=null&&prevPts.length===prev.length){const cp=G.taker!=null?G.taker:part(G.win),to=cp===0?rc(q('#tblIn .seat.p0 .nm')):seatPt(cp);
-    prev.forEach((x,i)=>fly(cardH(x.c),prevPts[i],to,{delay:i*50,dur:480,s1:.35,r0:ROT[x.p]+x.j,r1:ROT[cp],fade:true}))}}
+  snapMotion(visuals,prev,prevPts,prevN,prevKeys);
+}
 // ----- lobby screen -----
 function seatsHtml(seats,mine,canSit,host){return `<div class="seats">${seats.map((x,i)=>`<div class="st${mine===i?' me':''}"><div><b>${x.kind==='bot'?'Bot':esc(x.name)}${mine===i?' (you)':''}</b><small>${SEATN[i]} · team ${i%2?'B':'A'}</small></div>${canSit&&x.kind==='bot'&&i>0?`<button data-l="sit,${i}">Sit here</button>`:''}${host&&i>0?`<div class="hc">${!NET.started?[1,2,3].filter(j=>j!==i).map(j=>`<button class="ps" data-l="mv,${i},${j}" title="Swap with ${SEATN[j]}">↔ ${SEATN[j].split(' · ')[0].replace("Host's partner",'Partner')}</button>`).join(''):''}${x.kind==='net'?`<button class="kick" data-l="kick,${i}">Kick</button>`:''}</div>`:''}</div>`).join('')}</div>`}
 function renderLobby(){const b=$('lobBody');if(!b)return;const nm=esc(NET.name||savedName());let h='';
@@ -1237,7 +1599,7 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 .talktab{display:none}
 @media(min-width:1200px){body{padding-right:276px}#talkX{display:none}}
 @media(max-width:1199px){
- .talk{transform:translateX(calc(100% + 20px));transition:transform .25s;width:min(300px,86vw)}
+ .talk{transform:translateX(calc(100% + 20px));width:min(300px,86vw)}
  body.talkon .talk{transform:none}
  .talktab{display:block;position:fixed;right:0;top:50%;translate:0 -50%;writing-mode:vertical-rl;z-index:29;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--panel);color:var(--ink);padding:12px 5px;font:600 12px Inter,sans-serif;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.2)}
  .talktab b{display:inline-block;margin-top:6px;min-width:18px;border-radius:9px;background:#d0101e;color:#fff;font:700 11px/18px Inter,sans-serif;writing-mode:horizontal-tb;text-align:center}}
@@ -1297,16 +1659,14 @@ body.rug .ops.act button.fire,.ops.act button.fire{flex:0 0 46px;font-size:20px}
 #hand .cd{touch-action:none;user-select:none;-webkit-user-select:none}
 #hand .cd.ok:hover,#hand .cd.ok:focus-visible{transform:translateY(-8px)}
 #hand .cd.sel,#hand .cd.sel:hover{transform:translateY(-22px);box-shadow:0 10px 18px rgba(0,0,0,.4);outline:2px solid var(--gold);outline-offset:-2px}
-#hand .cd{transition:transform .26s cubic-bezier(.22,1.25,.36,1),box-shadow .26s ease}
 #hand .cd.pre{transform:translateY(-16px);outline:3px dashed var(--gold);outline-offset:2px;box-shadow:0 10px 18px rgba(0,0,0,.35)}
 #hand .cd.toplay{box-shadow:0 0 0 3px var(--gold),0 20px 34px rgba(0,0,0,.5)!important}
-#hand .cd.drag{transition:transform .07s linear,box-shadow .2s ease;z-index:9;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+#hand .cd.drag{z-index:9;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.45)}
 </style>
 <style id="tmrcss">
 .seat .tmr{width:100%;min-width:70px;height:5px;margin-top:3px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
 .seat .tmr i{display:block;height:100%;background:linear-gradient(90deg,#d0101e,#e8a317 35%,#3fae5a 70%);transform-origin:left;animation-name:tmrDrain;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes tmrDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-#hand .cd{transition:transform .22s cubic-bezier(.22,1.25,.36,1),box-shadow .22s ease}
 #hand .cd:not(.sel):not(.pre):not(.drag):hover{transform:translateY(-10px);box-shadow:0 10px 18px rgba(0,0,0,.35)}
 #hand .cd.lg:not(.sel):not(.pre):not(.drag):hover{transform:translateY(-14px)}
 .top{flex-wrap:wrap;row-gap:4px}.top h1{flex:none;white-space:nowrap}
@@ -1334,7 +1694,72 @@ body.pat .tbl{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 50px rgba(0,0,0,.
 <style id="takecss">
 body.cantake .stage{cursor:pointer}
 body.cantake .stage::after{content:'Tap the table to take the cards';position:absolute;left:50%;bottom:10px;translate:-50% 0;z-index:30;pointer-events:none;
- background:rgba(20,10,10,.82);color:#f2c65a;font:600 13px Inter,sans-serif;padding:5px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:takePulse 1.4s ease-in-out infinite}
+ background:rgba(20,10,10,.82);color:#f2c65a;font:600 13px Inter,sans-serif;padding:5px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:takePulse calc(1400ms * var(--pace)) ease-in-out infinite}
 @keyframes takePulse{50%{opacity:.6}}
+</style>
+<style id="majlis-motion">
+:root{--pace:1;--glide:cubic-bezier(.36,.04,.18,1);--settle:cubic-bezier(.22,1.09,.31,1)}
+/* The original selector assigns pat rather than rug to patterned surfaces. */
+body.pat .stage{perspective:none}
+body.pat .tbl{--tilt:0deg;transform:none;margin-top:0}
+#fx,#fx *{pointer-events:none!important}
+#fx{overflow:hidden;isolation:isolate}
+.fx-covered{opacity:0!important}
+.fx-flight{position:absolute;inset:0;pointer-events:none}
+.fx-shade,.fx-face{position:absolute;left:-50px;top:-70px;width:100px;height:140px;will-change:transform,opacity}
+.fx-shade{background:#17090c;border-radius:9px;box-shadow:0 7px 16px 5px #15070bc9}
+.fx-face{transform-style:preserve-3d}
+#fx .fx-face>.cd{--cw:100px;inset:0;position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#fx .fx-face>.cd:nth-child(2){transform:rotateY(180deg)}
+.fx-burst{position:absolute;width:0;height:0}
+.fx-wave,.fx-dust{position:absolute;display:block;translate:-50% -50%;border-radius:50%}
+.fx-wave{width:calc(var(--unit)*1.8);aspect-ratio:1;border:2px solid #ffe19d;box-shadow:0 0 10px #ff9d30,inset 0 0 10px #ffb344}
+.fx-dust{width:calc(var(--unit)*.16);height:3px;background:#ffdf98;box-shadow:0 0 6px #ffad47}
+.seat .backs{min-height:calc(var(--cw)*.59)}
+.proof{pointer-events:none;align-items:center}
+.proof .cd{transform:rotate(calc(var(--spread,0)*3deg))}
+@media(max-width:600px){
+  #tblIn .proof{--cw:clamp(22px,calc(31vw / var(--count,4) * 1.25),30px)}
+  #tblIn .proof.q0{left:auto;right:3px}
+}
+#hand .cd{overflow:visible;transition:transform calc(215ms * var(--pace)) var(--settle)}
+#hand .cd>img{border-radius:inherit}
+@media(hover:hover) and (pointer:fine){
+  /* Keep the original hit area live while a hovered card rises. */
+  #hand .cd:not(.drag):hover::before{content:"";position:absolute;left:0;right:0;top:100%;height:19px}
+}
+#hand .cd.drag{transition:none!important;will-change:transform;z-index:12}
+#hand .cd:not(.drag):focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(hover:hover) and (pointer:fine){
+  #hand:not(:has(.drag)) .cd:not(.drag):not(.pre):not(.sel):is(:hover,:focus-visible){
+    transform:translateY(-13px) scale(1.035);z-index:5
+  }
+  #hand:not(:has(.drag)) .cd.lg:not(.drag):not(.pre):not(.sel):is(:hover,:focus-visible){
+    transform:translateY(-17px) scale(1.035)
+  }
+}
+#hand .cd:not(.drag):not(.pre):not(.sel)::after{
+  content:"";display:block;position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 2px #f5ce78;opacity:0;pointer-events:none;
+  transition:opacity calc(140ms * var(--pace)) ease-out
+}
+@media(hover:hover){#hand:not(:has(.drag)) .cd:not(.drag):hover::after{opacity:.8}}
+@media(hover:none){
+  #hand .cd:not(.lg):not(.pre):not(.sel):not(.drag):hover{transform:none;box-shadow:0 2px 6px #0005}
+  #hand .cd.lg:not(.pre):not(.sel):not(.drag):hover{transform:translateY(-8px)}
+}
+.bar i{width:100%!important;transform-origin:left;transform:scaleX(var(--progress,0));transition:transform calc(480ms * var(--pace)) var(--glide)}
+.bub{animation:bub calc(340ms * var(--pace)) var(--settle) both}
+.bids{animation:pop calc(215ms * var(--pace)) var(--settle)}
+.ops.act button.fire{transition:transform calc(160ms * var(--pace)) var(--settle)}
+.ops.act button.fire.lit{animation:flick calc(500ms * var(--pace)) ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1) rotate(-1deg)}to{transform:scale(1.055) rotate(2deg)}}
+@keyframes bub{from{transform:translateY(5px) scale(.88);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:translateY(6px) scale(.975);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:1199px){.talk{transition:transform calc(250ms * var(--pace)) var(--glide)}}
+@media(prefers-reduced-motion:reduce){
+  #hand .cd:not(.drag):not(.lg):not(.sel):not(.pre):hover{transform:none}
+  #hand .cd.lg:not(.drag):not(.sel):not(.pre):hover{transform:translateY(-8px)}
+}
 </style>
 </body></html>
