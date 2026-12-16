@@ -510,7 +510,8 @@ async function fly(html,from,to,o={}){
       frames.push({offset:t,opacity:alpha,transform:frameFX(m,x,y,w,tilt,angle,turn)});
       shades.push({offset:t,opacity:alpha*(.31-.18*h),transform:frameFX(m,x,y+3+h*m.base*.35,w*(.96+.08*h),x1,angle)});
     }
-    if(o.back)face.insertAdjacentHTML('beforeend',BACK);
+    if(o.back){face.insertAdjacentHTML('beforeend',BACK);const [fe,be]=face.children,sw=(x,y)=>[{opacity:x},{opacity:x,offset:.28},{opacity:y,offset:.2801},{opacity:y}];
+      motion(fe,sw(0,1),dur,delay,'linear','both');motion(be,sw(1,0),dur,delay,'linear','both')}
     const ok=await motionPair(face,frames,shadow,shades,dur,delay,o.ease);
     if(ok&&o.hold)o.hold.push(node);
     return ok;
@@ -536,6 +537,10 @@ async function flipFX(sel,c,dur,center=false){
       return {transform:frameFX(m,pt.x,pt.y-lift*h,pt.w*(1+h*(center ? .23 : .065)),
         pt.tilt*(1-h),center?-5*h:0,180*(1-glideFX(t)))};
     });
+    // show the back until the card is edge-on, then the face (don't rely on backface-visibility)
+    const [faceEl,backEl]=node.firstElementChild.children;
+    const sw=(a,b)=>[{opacity:a},{opacity:a,offset:.5},{opacity:b,offset:.5001},{opacity:b}];
+    motion(faceEl,sw(0,1),dur,0,'linear','both');motion(backEl,sw(1,0),dur,0,'linear','both');
     await motion(node.firstElementChild,frames,dur,0,'linear','both');
   }finally{release();removeFX(node)}
 }
@@ -1707,7 +1712,7 @@ body.cantake .stage::after{content:'Tap the table to take the cards';position:ab
 .fx-shade{background:#17090c;border-radius:9px;box-shadow:0 7px 16px 5px #15070bc9}
 .fx-face{transform-style:preserve-3d}
 #fx .fx-face>.cd{--cw:100px;inset:0;position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#fx .fx-face>.cd:nth-child(2){transform:rotateY(180deg)}
+#fx .fx-face>.cd{backface-visibility:visible!important;-webkit-backface-visibility:visible!important}#fx .fx-face>.cd.back:nth-child(2){transform:scaleX(-1)}
 .fx-burst{position:absolute;width:0;height:0}
 .fx-wave,.fx-dust{position:absolute;display:block;translate:-50% -50%;border-radius:50%}
 .fx-wave{width:calc(var(--unit)*1.8);aspect-ratio:1;border:2px solid #ffe19d;box-shadow:0 0 10px #ff9d30,inset 0 0 10px #ffb344}
