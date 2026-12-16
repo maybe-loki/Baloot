@@ -473,21 +473,24 @@ async function fly(html,from,to,o={}){
   const face=node.lastElementChild,shadow=node.firstElementChild;
   if(o.z!=null)node.style.zIndex=o.z;
   if(o.playKey)node.dataset.playKey=o.playKey;
+  if(o.sweep){face.style.willChange='transform';face.insertAdjacentHTML('beforeend',BACK);}
   const frames=[],shades=[];
   try{
     for(let i=0;i<=24;i++){
       const t=i/24;
-      let p=outFX(t),h=arcFX(p),x,y,w,angle,tilt,alpha=1;
+      let p=outFX(t),h=arcFX(p),x,y,w,angle,tilt,alpha=1,turn=0;
       if(o.sweep){
-        // Stay on the table plane and follow a shallow, individual curve.
+        // Turn and travel on the same clock. Hold 180° for the rest of the slide.
+        const flip=Math.min(1,t/.5),lift=arcFX(flip);
+        turn=180*glideFX(flip);
         p=glideFX(t);h=arcFX(p);
         x=from.x+dx*p-dy/dist*o.sweep.bend*h;
         y=from.y+dy*p+dx/dist*o.sweep.bend*h;
         angle=mixFX(a,b,p)+o.sweep.twist*h;
         tilt=mixFX(x0,x1,p);
-        w=mixFX(w0,w1,glideFX(Math.max(0,(t-.19)/.81)));
+        w=mixFX(w0,w1,glideFX(Math.max(0,(t-.28)/.72)))*(1+.045*lift);
         alpha=1-glideFX(Math.max(0,(t-.72)/.28));
-        h*=.16;
+        h=.16*h+.38*lift;
       }else if(o.slam){
         const lift=outFX(Math.min(1,t/.58)),drop=Math.max(0,(t-.58)/.42)**2.7;
         p=.74*lift+.26*drop;h=lift*(1-drop);
@@ -509,8 +512,16 @@ async function fly(html,from,to,o={}){
         tilt=mixFX(x0,x1,p)*(1-.62*h);
         if(o.fade)alpha=1-glideFX(Math.max(0,(t-.56)/.44));
       }
-      frames.push({offset:t,opacity:alpha,transform:frameFX(m,x,y,w,tilt,angle)});
+      const frame={offset:t,transform:frameFX(m,x,y,w,tilt,angle,turn)};
+      if(!o.sweep)frame.opacity=alpha;
+      frames.push(frame);
       shades.push({offset:t,opacity:alpha*(.31-.18*h),transform:frameFX(m,x,y+3+h*m.base*.35,w*(.96+.08*h),x1,angle)});
+    }
+    // Fade the back itself so opacity never flattens the two-sided 3D wrapper.
+    // the face shows until the card is edge-on (t=.25), then the back; the back fades at the end
+    if(o.sweep){
+      motion(face.firstElementChild,[{opacity:1},{offset:.25,opacity:1},{offset:.2501,opacity:0},{opacity:0}],dur,delay,'linear','both');
+      motion(face.lastElementChild,[{opacity:0},{offset:.25,opacity:0},{offset:.2501,opacity:1},{offset:.72,opacity:1},{opacity:0}],dur,delay,'linear','both');
     }
     const ok=await motionPair(face,frames,shadow,shades,dur,delay,o.ease);
     if(ok&&o.hold)o.hold.push(node);
@@ -693,13 +704,12 @@ function impact(pt){
 }
 async function sweepFX(tr,pts,cp,remote=false){
   if(RM||ABORT||!tr.length||!pts.length)return;
-  const m=planeFX(),epoch=fxState.epoch;
+  const m=planeFX();
   const end=cp===0?spot(q('#tblIn .seat.p0 .nm'),true,m.base*.42):seatPt(cp);
   // Keep the original total time: 670 ms locally, 630 ms for a remote trick.
   const total=(remote?480:520)+(tr.length-1)*50;
   const cards=tr.map((x,i)=>({x,pt:pts[i],z:i,r:ROT[x.p]+x.j})).filter(v=>v.pt);
   const random=(lo,hi)=>lo+(hi-lo)*Math.random();
-  const turnMs=174;
   let last=0;
   shuffle(cards.slice()).forEach((v,i)=>{
     if(i)last+=random(42,61);
@@ -707,46 +717,16 @@ async function sweepFX(tr,pts,cp,remote=false){
   });
 
   // A fast snapshot can overtake the last play. Retire only that trick's
-  // incoming copies before drawing the four stationary, two-sided cards.
+  // incoming copies before starting the two-sided pickup flights.
   for(const node of fxState.nodes){
     if(!node.dataset.playKey||!cards.some(v=>ck(v.x.c)===node.dataset.playKey))continue;
     for(const a of node.getAnimations({subtree:true}))a.cancel();
     removeFX(node);
   }
-  const copies=[];
-  try{
-    const flipped=await Promise.all(cards.map(async({x,pt,z,r,delay})=>{
-      const node=tempFX('fx-flight','<i class="fx-shade"></i><div class="fx-face">'+cardH(x.c)+BACK+'</div>');
-      copies.push(node);node.style.zIndex=z;
-      const face=node.lastElementChild,shadow=node.firstElementChild;
-      const frames=[],shades=[],w=pt.w||m.base,tilt=pt.tilt??m.angle;
-      for(let i=0;i<=18;i++){
-        const t=i/18,turn=180*glideFX(t),lift=arcFX(t);
-        frames.push({transform:frameFX(m,pt.x,pt.y,w*(1+.045*lift),tilt,r,turn)});
-        shades.push({transform:frameFX(m,pt.x,pt.y+3+w*.07*lift,w*.96,tilt,r),
-          opacity:.30-.16*lift});
-      }
-      const [fe,be]=face.children,sw=(a,b)=>[{opacity:a},{opacity:a,offset:.5},{opacity:b,offset:.5001},{opacity:b}];
-      motion(fe,sw(1,0),turnMs,delay,'linear','both');motion(be,sw(0,1),turnMs,delay,'linear','both');
-      const ok=await motionPair(face,frames,shadow,shades,turnMs,delay);
-      if(ok)fe.style.display='none';
-      else removeFX(node);
-      return ok;
-    }));
-    if(epoch!==fxState.epoch||ABORT||!flipped.every(Boolean))return;
-  }finally{copies.forEach(removeFX)}
-
-  // Swap to back-only cards in this same paint cycle. The resting backs stay
-  // visible during each start delay, then fan in loosely at the taker's seat.
-  const available=total-turnMs-last;
-  let lag=0;
-  shuffle(cards.slice()).forEach((v,i)=>{
-    if(i)lag+=random(11,23);
-    v.lag=lag;
-  });
-  await Promise.all(cards.map(({pt,z,r,lag})=>{
+  // Each card starts moving as its flip begins, without a shared midpoint pause.
+  await Promise.all(cards.map(({x,pt,z,r,delay})=>{
     const dest={...end,x:end.x+random(-.32,.32)*end.w,y:end.y+random(-.26,.26)*end.w};
-    return fly(BACK,pt,dest,{z,delay:lag,dur:available-lag,r0:r,r1:random(-25,25),
+    return fly(cardH(x.c),pt,dest,{z,delay,dur:total-delay,r0:r,r1:random(-25,25),
       sweep:{bend:random(-.43,.43)*m.base,twist:random(-8,8)}});
   }));
 }
